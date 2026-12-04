@@ -6,7 +6,7 @@
   <title>Centro Comercial Virtual RPG</title>
   <style>
     :root {
-      --bg-dark: #0d1017;
+      --bg-dark: #0b0f17;
       --panel-bg: #141821;
       --panel-border: #2c3548;
       --gold: #d4af37;
@@ -63,9 +63,9 @@
     .brand-dot {
       width: 10px;
       height: 10px;
-      background: var(--emerald);
-      border: 2px solid #86efac;
-      box-shadow: 0 0 8px rgba(26, 128, 28, 0.8);
+      background: #22c55e;
+      border: 2px solid #bbf7d0;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
       flex-shrink: 0;
     }
 
@@ -108,23 +108,23 @@
     }
 
     .btn-gold {
-      background: rgba(212, 175, 55, 0.16);
+      background: rgba(212, 175, 55, 0.18);
       border-color: var(--gold);
-      color: #f7df8b;
+      color: #fde047;
     }
 
     .btn-gold:hover {
-      background: rgba(212, 175, 55, 0.28);
+      background: rgba(212, 175, 55, 0.3);
     }
 
     .btn-wa {
-      background: rgba(26, 128, 28, 0.25);
+      background: rgba(26, 128, 28, 0.28);
       border-color: #22c55e;
       color: #bbf7d0;
     }
 
     .btn-wa:hover {
-      background: rgba(26, 128, 28, 0.4);
+      background: rgba(26, 128, 28, 0.44);
     }
 
     .game-wrap {
@@ -147,7 +147,7 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(20, 24, 33, 0.9);
+      background: rgba(20, 24, 33, 0.92);
       border: 2px solid var(--panel-border);
       padding: 6px 10px;
       border-radius: 4px;
@@ -169,7 +169,7 @@
       width: min(760px, calc(100% - 24px));
       background: var(--panel-bg);
       border: 3px solid var(--gold);
-      box-shadow: 0 0 0 3px #090c12, 0 12px 30px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 0 0 3px #090c12, 0 12px 30px rgba(0, 0, 0, 0.8);
       border-radius: 6px;
       padding: 14px;
       display: none;
@@ -198,16 +198,16 @@
     }
 
     .npc-badge {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 4px;
-      border: 2px solid #fff;
+      border: 2px solid #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: bold;
       font-size: 13px;
-      color: #0b0e14;
+      color: #090c12;
       flex-shrink: 0;
     }
 
@@ -253,13 +253,13 @@
       font-size: 13px;
       line-height: 1.45;
       color: var(--text-main);
-      min-height: 44px;
+      min-height: 42px;
     }
 
     .promo-line {
       font-size: 12px;
       color: #7dd3fc;
-      background: rgba(20, 148, 173, 0.12);
+      background: rgba(20, 148, 173, 0.14);
       border-left: 3px solid var(--cyan);
       padding: 6px 10px;
       border-radius: 0 4px 4px 0;
@@ -275,7 +275,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 13, 0.82);
+      background: rgba(5, 8, 13, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
@@ -288,7 +288,7 @@
     }
 
     .modal-card {
-      width: min(640px, 100%);
+      width: min(660px, 100%);
       max-height: 85vh;
       overflow-y: auto;
       background: var(--panel-bg);
@@ -315,12 +315,12 @@
 
     .dir-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 10px;
     }
 
     .dir-item {
-      background: #0e121a;
+      background: #0d121b;
       border: 1px solid var(--panel-border);
       border-radius: 4px;
       padding: 10px;
@@ -375,7 +375,7 @@
     }
 
     .dpad-btn {
-      background: rgba(20, 24, 33, 0.85);
+      background: rgba(20, 24, 33, 0.88);
       border: 2px solid #475569;
       color: #f8fafc;
       font-weight: bold;
@@ -484,11 +484,8 @@
   </div>
 
   <script>
-    // =========================================================================
-    // URL DE TU GOOGLE APPS SCRIPT (YA CONFIGURADA)
-    // =========================================================================
-    const GS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxJs3OR79pgju190lQy7wHZUBPJt5VXjt7cfoPDZtnZRduSMQyztqfi2X0hBDV2u6-F/exec";
-    const CACHE_KEY = "cc_rpg_github_cache_v1";
+    const GS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyXmTyKkEtfUTyy4VZwMITYRXcdUpVdmN2Q9m1N3xt07OEO_7WaPf2q6V0WZwrR1kQH/exec";
+    const CACHE_KEY = "cc_rpg_github_cache_v2";
     const CACHE_MS = 5 * 60 * 1000;
 
     const FALLBACK_DATA = {
@@ -556,18 +553,24 @@
       ]
     };
 
-    // Coordenadas de cada local en el mapa (en tiles de 48px)
     const MAP_SLOTS = [
-      { x: 4,  y: 3,  w: 4, h: 3 },
-      { x: 10, y: 3,  w: 4, h: 3 },
-      { x: 16, y: 3,  w: 4, h: 3 },
-      { x: 6,  y: 11, w: 4, h: 3 },
-      { x: 14, y: 11, w: 4, h: 3 }
+      { x: 4,  y: 3,  w: 4.5, h: 3.2 },
+      { x: 10.5, y: 3,  w: 4.5, h: 3.2 },
+      { x: 17, y: 3,  w: 4.5, h: 3.2 },
+      { x: 6,  y: 12, w: 4.5, h: 3.2 },
+      { x: 14.5, y: 12, w: 4.5, h: 3.2 }
+    ];
+
+    const DECOR_PLANTS = [
+      { x: 2.5, y: 6.8 }, { x: 22.5, y: 6.8 },
+      { x: 2.5, y: 11.2 }, { x: 22.5, y: 11.2 }
     ];
 
     const TILE_SIZE = 48;
-    const MAP_COLS = 24;
-    const MAP_ROWS = 18;
+    const MAP_COLS = 25;
+    const MAP_ROWS = 19;
+    const MAP_WIDTH = MAP_COLS * TILE_SIZE;
+    const MAP_HEIGHT = MAP_ROWS * TILE_SIZE;
 
     let mallConfig = { ...FALLBACK_DATA.config };
     let localesList = [...FALLBACK_DATA.locales];
@@ -577,10 +580,9 @@
     const ctx = canvas.getContext("2d");
 
     const player = {
-      x: 11.5 * TILE_SIZE,
-      y: 7.5 * TILE_SIZE,
-      size: 24,
-      speed: 195,
+      x: 12.75 * TILE_SIZE,
+      y: 8.8 * TILE_SIZE,
+      speed: 205,
       targetX: null,
       targetY: null,
       facing: "down",
@@ -591,6 +593,7 @@
     let activeLocal = null;
     let nearbyLocal = null;
     let typewriterTimer = null;
+    let animClock = 0;
 
     function normalizarEstado(rawEstado) {
       const s = String(rawEstado || "ACTIVO").trim().toUpperCase();
@@ -608,7 +611,7 @@
           estado,
           slot,
           doorX: (slot.x + slot.w / 2) * TILE_SIZE,
-          doorY: (slot.y + slot.h) * TILE_SIZE + 14
+          doorY: (slot.y + slot.h) * TILE_SIZE + 16
         };
       });
     }
@@ -784,7 +787,7 @@
           document.getElementById("dirModal").classList.remove("active");
           cerrarDialogo();
           player.x = loc.doorX;
-          player.y = loc.doorY + 12;
+          player.y = loc.doorY + 14;
           player.targetX = null;
           player.targetY = null;
           abrirDialogoLocal(loc);
@@ -799,20 +802,45 @@
       canvas.height = canvas.clientHeight;
     }
 
-    function esBloqueado(px, py) {
-      const margin = 10;
-      const minX = margin;
-      const maxX = MAP_COLS * TILE_SIZE - margin;
-      const minY = margin;
-      const maxY = MAP_ROWS * TILE_SIZE - margin;
-      if (px < minX || px > maxX || py < minY || py > maxY) return true;
+    function calcularCamara() {
+      let camX = player.x - canvas.width / 2;
+      let camY = player.y - canvas.height / 2;
 
+      if (MAP_WIDTH <= canvas.width) {
+        camX = -(canvas.width - MAP_WIDTH) / 2;
+      } else {
+        camX = Math.max(0, Math.min(MAP_WIDTH - canvas.width, camX));
+      }
+
+      if (MAP_HEIGHT <= canvas.height) {
+        camY = -(canvas.height - MAP_HEIGHT) / 2;
+      } else {
+        camY = Math.max(0, Math.min(MAP_HEIGHT - canvas.height, camY));
+      }
+
+      return { camX: Math.round(camX), camY: Math.round(camY) };
+    }
+
+    function esBloqueado(px, py) {
+      const margin = 18;
+      if (px < margin || px > MAP_WIDTH - margin || py < margin || py > MAP_HEIGHT - margin) {
+        return true;
+      }
+
+      // Fuente central (col 12.75, fila 9)
+      const fX = 12.75 * TILE_SIZE;
+      const fY = 9.1 * TILE_SIZE;
+      if (Math.hypot(px - fX, py - fY) < 42) {
+        return true;
+      }
+
+      // Bloques de locales
       for (const node of localNodes) {
         const rx = node.slot.x * TILE_SIZE;
         const ry = node.slot.y * TILE_SIZE;
         const rw = node.slot.w * TILE_SIZE;
         const rh = node.slot.h * TILE_SIZE;
-        if (px > rx - 6 && px < rx + rw + 6 && py > ry - 6 && py < ry + rh + 4) {
+        if (px > rx - 6 && px < rx + rw + 6 && py > ry - 6 && py < ry + rh + 2) {
           return true;
         }
       }
@@ -820,6 +848,7 @@
     }
 
     function update(dt) {
+      animClock += dt;
       if (activeLocal) return;
 
       let vx = 0;
@@ -855,7 +884,7 @@
         } else {
           player.facing = vy < 0 ? "up" : "down";
         }
-        player.walkFrame += dt * 9;
+        player.walkFrame += dt * 10;
 
         const nextX = player.x + vx * player.speed * dt;
         const nextY = player.y + vy * player.speed * dt;
@@ -868,74 +897,190 @@
       nearbyLocal = null;
       for (const node of localNodes) {
         const d = Math.hypot(player.x - node.doorX, player.y - node.doorY);
-        if (d < 54) {
+        if (d < 56) {
           nearbyLocal = node;
           break;
         }
       }
     }
 
+    function drawFuente(cx, cy) {
+      // Borde exterior de piedra
+      ctx.fillStyle = "#2b3548";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#475569";
+      ctx.stroke();
+
+      // Agua
+      ctx.fillStyle = "#0e7490";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 31, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ondas animadas
+      const pulse = ((animClock * 18) % 18) + 6;
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Centro de piedra
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawPlanta(px, py) {
+      // Maceta
+      ctx.fillStyle = "#7c2d12";
+      ctx.fillRect(px - 10, py - 4, 20, 14);
+      ctx.strokeStyle = "#c2410c";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px - 10, py - 4, 20, 14);
+
+      // Follaje
+      ctx.fillStyle = "#15803d";
+      ctx.beginPath();
+      ctx.arc(px, py - 11, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(px - 4, py - 14, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawPersonaje(px, py, isPlayer, colorMain, walkPhase) {
+      const bob = Math.abs(Math.sin(walkPhase)) * 3;
+      const swing = Math.sin(walkPhase) * 4;
+
+      // Sombra
+      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(px, py + 13, 11, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Piernas
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(px - 7, py + 4 - bob * 0.4, 5, 9 + swing * 0.4);
+      ctx.fillRect(px + 2, py + 4 - bob * 0.4, 5, 9 - swing * 0.4);
+
+      // Torso
+      ctx.fillStyle = colorMain;
+      ctx.fillRect(px - 8, py - 5 - bob, 16, 11);
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px - 8, py - 5 - bob, 16, 11);
+
+      // Cabeza
+      ctx.fillStyle = "#fcd34d";
+      ctx.fillRect(px - 7, py - 17 - bob, 14, 12);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px - 7, py - 17 - bob, 14, 12);
+
+      // Cabello / gorra superior
+      ctx.fillStyle = isPlayer ? "#14532d" : "#334155";
+      ctx.fillRect(px - 7, py - 18 - bob, 14, 4);
+
+      // Ojos según dirección
+      ctx.fillStyle = "#0f172a";
+      if (player.facing !== "up" || !isPlayer) {
+        const ox = isPlayer && player.facing === "left" ? -3 : isPlayer && player.facing === "right" ? 1 : -1;
+        ctx.fillRect(px - 3 + ox, py - 12 - bob, 2, 3);
+        ctx.fillRect(px + 2 + ox, py - 12 - bob, 2, 3);
+      }
+    }
+
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const camX = Math.round(player.x - canvas.width / 2);
-      const camY = Math.round(player.y - canvas.height / 2);
+      const { camX, camY } = calcularCamara();
 
       ctx.save();
       ctx.translate(-camX, -camY);
 
-      // Piso tipo baldosas retro
+      // Fondo exterior del mall
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(-100, -100, MAP_WIDTH + 200, MAP_HEIGHT + 200);
+
+      // Piso de baldosas del centro comercial
       for (let r = 0; r < MAP_ROWS; r++) {
         for (let c = 0; c < MAP_COLS; c++) {
           const tx = c * TILE_SIZE;
           const ty = r * TILE_SIZE;
-          ctx.fillStyle = (r + c) % 2 === 0 ? "#161d2b" : "#131926";
+          ctx.fillStyle = (r + c) % 2 === 0 ? "#172030" : "#131b29";
           ctx.fillRect(tx, ty, TILE_SIZE, TILE_SIZE);
           ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+          ctx.lineWidth = 1;
           ctx.strokeRect(tx, ty, TILE_SIZE, TILE_SIZE);
         }
       }
 
-      // Pasillo central alfombrado
-      ctx.fillStyle = "rgba(212, 175, 55, 0.08)";
-      ctx.fillRect(2 * TILE_SIZE, 7 * TILE_SIZE, 20 * TILE_SIZE, 2.2 * TILE_SIZE);
+      // Pasillo central con franja dorada
+      ctx.fillStyle = "rgba(212, 175, 55, 0.07)";
+      ctx.fillRect(2 * TILE_SIZE, 7.6 * TILE_SIZE, 21 * TILE_SIZE, 2.8 * TILE_SIZE);
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.25)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2 * TILE_SIZE, 7.6 * TILE_SIZE, 21 * TILE_SIZE, 2.8 * TILE_SIZE);
 
-      // Dibujar locales
+      // Fuente central
+      drawFuente(12.75 * TILE_SIZE, 9.1 * TILE_SIZE);
+
+      // Plantas decorativas
+      for (const p of DECOR_PLANTS) {
+        drawPlanta(p.x * TILE_SIZE, p.y * TILE_SIZE);
+      }
+
+      // Locales comerciales
       for (const node of localNodes) {
         const x = node.slot.x * TILE_SIZE;
         const y = node.slot.y * TILE_SIZE;
         const w = node.slot.w * TILE_SIZE;
         const h = node.slot.h * TILE_SIZE;
+        const accent = node.avatar_color || "#1494AD";
 
         // Sombra
-        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.fillStyle = "rgba(0,0,0,0.48)";
         ctx.fillRect(x + 6, y + 8, w, h);
 
-        // Fachada según estado
-        if (node.estado === "ALQUILER") {
-          ctx.fillStyle = "#262112";
-          ctx.strokeStyle = "#d4af37";
-        } else if (node.estado === "REMODELACION") {
-          ctx.fillStyle = "#241b12";
-          ctx.strokeStyle = "#e09f1f";
-        } else {
-          ctx.fillStyle = "#1c2536";
-          ctx.strokeStyle = "#3b4d6b";
-        }
+        // Cuerpo de la tienda
+        ctx.fillStyle = node.estado === "ALQUILER" ? "#241f11" : node.estado === "REMODELACION" ? "#241a12" : "#1b2434";
+        ctx.strokeStyle = node.estado === "ALQUILER" ? "#d4af37" : node.estado === "REMODELACION" ? "#e09f1f" : "#475569";
         ctx.lineWidth = 3;
         ctx.fillRect(x, y, w, h);
         ctx.strokeRect(x, y, w, h);
 
-        // Franja superior con color de avatar
-        ctx.fillStyle = node.avatar_color || "#1494AD";
-        ctx.fillRect(x + 3, y + 3, w - 6, 12);
+        // Toldo superior con franjas
+        const awningH = 18;
+        ctx.fillStyle = accent;
+        ctx.fillRect(x + 2, y + 2, w - 4, awningH);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+        for (let sx = x + 8; sx < x + w - 8; sx += 22) {
+          ctx.fillRect(sx, y + 2, 10, awningH);
+        }
 
-        // Puerta
-        const doorW = 28;
-        const doorH = 26;
+        // Vitrinas laterales si está activo
+        if (node.estado === "ACTIVO") {
+          ctx.fillStyle = "rgba(125, 211, 252, 0.16)";
+          ctx.strokeStyle = "rgba(125, 211, 252, 0.45)";
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(x + 14, y + h - 38, 36, 22);
+          ctx.strokeRect(x + 14, y + h - 38, 36, 22);
+          ctx.fillRect(x + w - 50, y + h - 38, 36, 22);
+          ctx.strokeRect(x + w - 50, y + h - 38, 36, 22);
+        }
+
+        // Puerta central
+        const doorW = 30;
+        const doorH = 30;
         const dx = x + w / 2 - doorW / 2;
         const dy = y + h - doorH;
-        ctx.fillStyle = node.estado === "ACTIVO" ? "#0f172a" : "#292524";
+        ctx.fillStyle = node.estado === "ACTIVO" ? "#0f172a" : "#27272a";
         ctx.fillRect(dx, dy, doorW, doorH);
         ctx.strokeStyle = node.estado === "ALQUILER" ? "#d4af37" : "#94a3b8";
         ctx.lineWidth = 2;
@@ -944,54 +1089,39 @@
         // Cinta de obra si está en remodelación
         if (node.estado === "REMODELACION") {
           ctx.fillStyle = "#facc15";
-          ctx.fillRect(x + 6, y + h - 18, w - 12, 8);
+          ctx.fillRect(x + 6, y + h - 22, w - 12, 9);
           ctx.fillStyle = "#090c12";
-          for (let sx = x + 8; sx < x + w - 12; sx += 14) {
-            ctx.fillRect(sx, y + h - 18, 6, 8);
+          for (let sx = x + 8; sx < x + w - 12; sx += 16) {
+            ctx.fillRect(sx, y + h - 22, 7, 9);
           }
         }
 
-        // Etiqueta de nombre o "SE ALQUILA"
+        // Letrero del local
         const label = node.estado === "ALQUILER" ? "SE ALQUILA" : (node.nombre || node.id);
         ctx.font = "bold 11px Courier New";
         ctx.textAlign = "center";
         ctx.fillStyle = node.estado === "ALQUILER" ? "#fde047" : "#f8fafc";
-        ctx.fillText(label.slice(0, 22), x + w / 2, y + 29);
+        ctx.fillText(label.slice(0, 24), x + w / 2, y + 36);
 
-        // Avatar NPC en la entrada
-        const npcX = node.doorX;
-        const npcY = node.doorY - 8;
-        ctx.fillStyle = node.avatar_color || "#1494AD";
-        ctx.fillRect(npcX - 7, npcY - 7, 14, 14);
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(npcX - 7, npcY - 7, 14, 14);
+        // NPC en la puerta
+        drawPersonaje(node.doorX, node.doorY - 6, false, accent, 0);
 
-        // Indicador de interacción si está cerca
+        // Indicador interactivo al acercarse
         if (nearbyLocal && nearbyLocal.id === node.id && !activeLocal) {
+          const floatY = Math.sin(animClock * 6) * 2.5;
           ctx.fillStyle = "#141821";
           ctx.strokeStyle = "#d4af37";
           ctx.lineWidth = 2;
-          ctx.fillRect(npcX - 44, npcY - 34, 88, 20);
-          ctx.strokeRect(npcX - 44, npcY - 34, 88, 20);
+          ctx.fillRect(node.doorX - 46, node.doorY - 46 + floatY, 92, 20);
+          ctx.strokeRect(node.doorX - 46, node.doorY - 46 + floatY, 92, 20);
           ctx.fillStyle = "#fde047";
           ctx.font = "bold 10px Courier New";
-          ctx.fillText("[A / ESPACIO]", npcX, npcY - 21);
+          ctx.fillText("[A / ESPACIO]", node.doorX, node.doorY - 33 + floatY);
         }
       }
 
       // Jugador
-      const bob = Math.sin(player.walkFrame) * 2.5;
-      ctx.fillStyle = "rgba(0,0,0,0.4)";
-      ctx.beginPath();
-      ctx.ellipse(player.x, player.y + 11, 10, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#1a801c";
-      ctx.fillRect(player.x - 9, player.y - 9 + bob, 18, 18);
-      ctx.strokeStyle = "#bbf7d0";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(player.x - 9, player.y - 9 + bob, 18, 18);
+      drawPersonaje(player.x, player.y, true, "#1a801c", player.walkFrame);
 
       ctx.restore();
     }
@@ -1005,7 +1135,6 @@
       requestAnimationFrame(loop);
     }
 
-    // Controles teclado
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") keys.up = true;
       if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.down = true;
@@ -1032,14 +1161,12 @@
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
     });
 
-    // Clic en canvas para caminar o abrir local
     canvas.addEventListener("pointerdown", (e) => {
       if (activeLocal) return;
       const rect = canvas.getBoundingClientRect();
-      const sx = e.clientX - rect.left;
-      const sy = e.clientY - rect.top;
-      const worldX = sx + (player.x - canvas.width / 2);
-      const worldY = sy + (player.y - canvas.height / 2);
+      const { camX, camY } = calcularCamara();
+      const worldX = (e.clientX - rect.left) + camX;
+      const worldY = (e.clientY - rect.top) + camY;
 
       for (const node of localNodes) {
         const x = node.slot.x * TILE_SIZE;
@@ -1048,11 +1175,11 @@
         const h = node.slot.h * TILE_SIZE;
         if (worldX >= x && worldX <= x + w && worldY >= y && worldY <= y + h) {
           const dist = Math.hypot(player.x - node.doorX, player.y - node.doorY);
-          if (dist < 75) {
+          if (dist < 78) {
             abrirDialogoLocal(node);
           } else {
             player.targetX = node.doorX;
-            player.targetY = node.doorY + 10;
+            player.targetY = node.doorY + 12;
           }
           return;
         }
@@ -1062,7 +1189,6 @@
       player.targetY = worldY;
     });
 
-    // Cruceta táctil
     document.querySelectorAll(".dpad-btn").forEach((btn) => {
       const dir = btn.dataset.dir;
       const press = (ev) => {
@@ -1090,7 +1216,6 @@
       }
     });
 
-    // Botones superiores y modal
     document.getElementById("btnSync").addEventListener("click", () => cargarDatos(true));
     document.getElementById("btnDirectorio").addEventListener("click", () => {
       renderDirectorio();
