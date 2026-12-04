@@ -102,6 +102,7 @@ footer{background:#131624;border-top:2px solid #1e293b;padding:8px 16px;display:
   <div class="ban" id="sBan"><img id="sLogo" class="hide" alt="" onerror="this.classList.add('hide')" style="width:72px;height:72px;object-fit:contain;background:#0f172a;border:2px solid #f5b942;border-radius:8px;float:right;margin-left:10px"><span class="tag" id="sTag"></span><h2 class="px" id="sName"></h2><p id="sDesc"></p></div>
   <div class="promo hide" id="sPromo"></div>
   <div class="gr" id="sGr"></div>
+  <div class="gr hide" id="sProd"></div>
   <div class="act" id="sAct"></div>
 </div></div>
 
@@ -124,7 +125,8 @@ locales:[
 {id:"l5",estado:"ALQUILER",nombre:"Local Disponible #05",categoria:"Disponible",descripcion:"Conecta tu web o WhatsApp Business con los visitantes del mall.",avatar_color:"#1494AD",promo:"Incluye avatar y vitrina de promos"},
 {id:"l6",estado:"ACTIVO",nombre:"Burger 16-Bit",categoria:"Comidas",descripcion:"Hamburguesas artesanales, papas crujientes y malteadas.",url:"https://ejemplo.com/burger",whatsapp:"573008889900",avatar_color:"#dc2626",promo:"Combo doble + bebida 15% OFF"},
 {id:"l7",estado:"ACTIVO",nombre:"Café Altura",categoria:"Comidas",descripcion:"Café de origen, postres caseros y desayunos.",url:"https://ejemplo.com/cafe",whatsapp:"573002223344",avatar_color:"#b45309",promo:"2x1 en capuchino por la tarde"},
-{id:"l8",estado:"ALQUILER",nombre:"Local Plazoleta #08",categoria:"Disponible",descripcion:"Local en zona gastronómica de alto flujo.",avatar_color:"#d4af37",promo:"Listo para publicar tu menú digital"}]};
+{id:"l8",estado:"ALQUILER",nombre:"Local Plazoleta #08",categoria:"Disponible",descripcion:"Local en zona gastronómica de alto flujo.",avatar_color:"#d4af37",promo:"Listo para publicar tu menú digital"}],
+productos:[{local_id:"l1",nombre:"Consola Retro 16-Bit",precio:"$89.900",emoji:"🎮",descripcion:"Handheld con 500 juegos"},{local_id:"l1",nombre:"Teclado Mecánico",precio:"$145.000",emoji:"⌨️",descripcion:"RGB compacto"},{local_id:"l1",nombre:"Audífonos Pro",precio:"$110.000",emoji:"🎧",descripcion:"Sonido envolvente"},{local_id:"l6",nombre:"Mega Pixel Burger",precio:"$26.900",emoji:"🍔",descripcion:"Doble carne + papas"},{local_id:"l6",nombre:"Malteada Oreo",precio:"$13.000",emoji:"🥤",descripcion:"Vainilla y galleta"}]};
 
 const TS=32,COLS=48,ROWS=36;
 // Posiciones fijas de locales en el mapa: [puertaX, puertaY, ancho en tiles]
@@ -132,7 +134,7 @@ const SLOTS=[[10,8,7],[24,8,7],[38,8,7],[8,18,6],[40,18,6],[12,29,7],[24,29,7],[
 const T={FLOOR:0,CARPET:1,WALL:2,SHOP:3,WIN:4,DOOR:5,WATER:6,EDGE:7,PLANT:8,BENCH:9,LAMP:10};
 const SOLID=new Set([T.WALL,T.SHOP,T.WIN,T.WATER,T.EDGE,T.PLANT,T.BENCH,T.LAMP]);
 
-let cfg={...FB.config},nodes=[],grid=[],doors={},ZOOM=2,activeT=null;
+let cfg={...FB.config},productos=[],nodes=[],grid=[],doors={},ZOOM=2,activeT=null;
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 const por=document.getElementById("por").getContext("2d");
 const $=id=>document.getElementById(id);
@@ -160,6 +162,29 @@ const estado=s=>{s=String(s||"ACTIVO").trim().toUpperCase();return s==="ALQUILER
 const hex=c=>/^#[0-9a-f]{6}$/i.test(String(c||""))?c:"#1494AD";
 const mix=(h,t)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=v=>Math.round(v+(255-v)*t);return`rgb(${f(r)},${f(g)},${f(b)})`};
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const TIPOS=[
+{k:"pizzeria",e:"🍕",c:"#dc2626",v:["🍕","🧀","🍅"],w:["pizz"]},
+{k:"carniceria",e:"🥩",c:"#9f1239",v:["🥩","🍖","🥓"],w:["carnic","carne","asadero","parrilla"]},
+{k:"zapateria",e:"👟",c:"#2563eb",v:["👟","👞","🥾"],w:["zapat","calzado","tenis"]},
+{k:"electronica",e:"💻",c:"#0284c7",v:["💻","📱","🎧"],w:["electr","tecnolog","celular","computad"]},
+{k:"panaderia",e:"🥖",c:"#b45309",v:["🥖","🥐","🍰"],w:["panader","reposter","pasteler"]},
+{k:"fruteria",e:"🍎",c:"#16a34a",v:["🍎","🍌","🍇"],w:["fruter","fruta","verdur","mercado"]},
+{k:"cafeteria",e:"☕",c:"#78350f",v:["☕","🍩","🥐"],w:["cafe"]},
+{k:"hamburguesas",e:"🍔",c:"#ea580c",v:["🍔","🍟","🥤"],w:["hamburg","burger","comida","comidas"]},
+{k:"ropa",e:"👕",c:"#db2777",v:["👕","👗","🧥"],w:["ropa","moda","boutique","vestuario"]},
+{k:"libreria",e:"📚",c:"#7c3aed",v:["📚","✒️","🎲"],w:["libr","papeler","comic","cultura"]},
+{k:"farmacia",e:"💊",c:"#059669",v:["💊","🩺","🧴"],w:["farmac","droguer","salud"]},
+{k:"floristeria",e:"🌸",c:"#e11d48",v:["🌸","🌹","🌻"],w:["flor","vivero"]},
+{k:"videojuegos",e:"🎮",c:"#4f46e5",v:["🎮","🕹️","👾"],w:["videojuego","gamer","juguet"]},
+{k:"heladeria",e:"🍦",c:"#0ea5e9",v:["🍦","🍨","🧁"],w:["helad","postre"]},
+{k:"peluqueria",e:"💈",c:"#0f766e",v:["💈","✂️","💇"],w:["peluquer","barber","belleza","salon"]},
+{k:"joyeria",e:"💍",c:"#ca8a04",v:["💍","💎","⌚"],w:["joyer","relojer"]}];
+const GENERAL={k:"general",e:"🏪",c:"#1494AD",v:["🛍️","🎁","⭐"],w:[]};
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function tipoDe(l){
+  const find=t=>TIPOS.find(x=>x.k===t||x.w.some(w=>new RegExp("\\b"+w).test(t)));
+  const t=norm(l.tipo).trim();
+  return (t&&find(t))||(!t&&find(norm(l.categoria)+" "+norm(l.nombre)))||GENERAL}
 function waLink(n){
   const adm=String(cfg.whatsapp_admin||"").replace(/\D/g,""),own=String(n.whatsapp||"").replace(/\D/g,"");
   if(n.estado==="ALQUILER"){return adm?`https://wa.me/${adm}?text=${encodeURIComponent((cfg.mensaje_alquiler||"Hola, me interesa un local.")+" ("+n.nombre+")")}`:null}
@@ -167,25 +192,25 @@ function waLink(n){
 function greeting(n){
   if(n.estado==="ALQUILER")return`¡Hola! Este local está disponible para tu marca. ¿Quieres ver la propuesta?`;
   if(n.estado==="REMODELACION")return`Estamos remodelando ${n.nombre}. ¡Muy pronto gran apertura! ¿Quieres ver el avance?`;
-  return`¡Bienvenido a ${n.nombre}! ${n.promo?n.promo+". ":""}¿Entramos a ver el local?`}
+  return`${n.tp.e} ¡Bienvenido a ${n.nombre}! ${n.promo?n.promo+". ":""}¿Entramos a ver el local?`}
 
 // ============ DATOS (GOOGLE SHEETS) ============
 async function load(force){
-  if(!force){try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c&&Date.now()-c.ts<CMS&&Array.isArray(c.locales)){apply(c.config,c.locales,"Caché");return}}catch(_){}}
+  if(!force){try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c&&Date.now()-c.ts<CMS&&Array.isArray(c.locales)){apply(c.config,c.locales,"Caché",c.productos||[]);return}}catch(_){}}
   $("sync").textContent="...";
   try{
     const r=await fetch(GS_URL),j=await r.json();
     if(j&&j.status==="ok"&&Array.isArray(j.locales)&&j.locales.length){
       const c={...FB.config,...(j.config||{})};
-      try{localStorage.setItem(CK,JSON.stringify({ts:Date.now(),config:c,locales:j.locales}))}catch(_){}
-      apply(c,j.locales,"Sheets");return}
+      try{localStorage.setItem(CK,JSON.stringify({ts:Date.now(),config:c,locales:j.locales,productos:j.productos||[]}))}catch(_){}
+      apply(c,j.locales,"Sheets",j.productos||[]);return}
   }catch(e){console.warn("Sheets no disponible, usando respaldo",e)}
-  apply(FB.config,FB.locales,"Respaldo")}
-function apply(c,locs,label){
-  cfg=c;
+  apply(FB.config,FB.locales,"Respaldo",FB.productos)}
+function apply(c,locs,label,prods){
+  cfg=c;productos=Array.isArray(prods)?prods:[];
   nodes=[...locs].sort((a,b)=>(parseInt(a.orden)||999)-(parseInt(b.orden)||999)).slice(0,SLOTS.length).map((l,i)=>{
-    const [dx,dy,w]=SLOTS[i],col=hex(l.avatar_color),est=estado(l.estado);
-    return{...l,nombre:String(l.nombre||l.id||"Local"),estado:est,col,dx,dy,w,piso:l.piso||1};
+    const [dx,dy,w]=SLOTS[i],tp=tipoDe(l),col=/^#[0-9a-f]{6}$/i.test(String(l.avatar_color||""))?l.avatar_color:tp.c,est=estado(l.estado);
+    return{...l,nombre:String(l.nombre||l.id||"Local"),estado:est,tp,col,dx,dy,w,piso:l.piso||1};
   });
   $("mall").textContent=(cfg.nombre_mall||"Pixel Plaza").toUpperCase();document.title=cfg.nombre_mall||"Pixel Plaza";
   $("sync").textContent=`${label} · ${nodes.length}`;
@@ -273,9 +298,9 @@ function back(){if(dlgS.open)closeDlg();else if(!$("mStore").classList.contains(
 
 // ============ VITRINA DEL LOCAL ============
 // Registra eventos (entrar, clic web, clic WhatsApp) en la hoja Leads
-function track(id,evento){
+function track(id,evento,nota){
   if(!id)return;
-  try{fetch(GS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({local_id:id,evento})}).catch(()=>{})}catch(_){}}
+  try{fetch(GS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({local_id:id,evento,nota:String(nota||"").slice(0,150)})}).catch(()=>{})}catch(_){}}
 function openStore(n){
   $("sUrl").textContent="🔒 "+(n.url||"pixel-plaza.local/"+n.id);
   track(n.id,"ENTRO_LOCAL");
@@ -284,7 +309,7 @@ function openStore(n){
   const o=$("sOpen");o.onclick=()=>track(n.id,"CLIC_WEB");
   if(n.url&&n.estado==="ACTIVO"){o.href=/^https?:/i.test(n.url)?n.url:"https://"+n.url;o.classList.remove("hide")}else o.classList.add("hide");
   $("sBan").style.background=`linear-gradient(135deg,${n.col} 0%,#0f172a 100%)`;
-  $("sTag").textContent=`${n.categoria||"Comercio"} · ${n.estado}`;
+  $("sTag").textContent=`${n.tp.e} ${n.categoria||"Comercio"} · ${n.estado}`;
   $("sName").textContent=n.nombre.toUpperCase();
   $("sDesc").textContent=n.descripcion||"Explora nuestros productos y atención personalizada.";
   const pr=$("sPromo");
@@ -294,6 +319,22 @@ function openStore(n){
     :[["Atención directa","Consulta disponibilidad sin intermediarios."],["Catálogo digital","Explora productos en nuestra web oficial."],["Beneficio visitante","Menciona que vienes de Pixel Plaza."]];
   const g=$("sGr");g.innerHTML="";
   cards.forEach(([t,d])=>{const c=el("div","hc");c.append(el("b",null,t),el("span",null,d));g.appendChild(c)});
+  // Mini productos (hoja Productos)
+  const pg=$("sProd");pg.innerHTML="";
+  const ps=productos.filter(p=>String(p.local_id).trim()===String(n.id).trim()&&String(p.activo||"SI").trim().toUpperCase()!=="NO").slice(0,9);
+  const showP=ps.length>0&&n.estado!=="ALQUILER";
+  pg.classList.toggle("hide",!showP);g.classList.toggle("hide",showP);
+  const num=String(n.whatsapp||"").replace(/\D/g,"")||String(cfg.whatsapp_admin||"").replace(/\D/g,"");
+  if(showP)ps.forEach(p=>{
+    const c=el("div","hc");c.style.textAlign="center";
+    const e=el("div",null,String(p.emoji||n.tp.e));e.style.fontSize="34px";
+    const pr=el("span",null,String(p.precio||""));pr.style.cssText="color:#fde047;font-size:22px;display:block";
+    c.append(e,el("b",null,String(p.nombre||"")),pr,el("span",null,String(p.descripcion||"")));
+    if(num){
+      const b=el("a","b w","Pedir");b.style.marginTop="6px";b.target="_blank";b.rel="noopener noreferrer";
+      b.href=`https://wa.me/${num}?text=${encodeURIComponent(`Hola, quiero "${p.nombre}" ${p.precio||""} que vi en ${cfg.nombre_mall||"Pixel Plaza"}`)}`;
+      b.onclick=()=>track(n.id,"CLIC_PRODUCTO",p.nombre);c.appendChild(b)}
+    pg.appendChild(c)});
   const a=$("sAct");a.innerHTML="";
   const w=waLink(n);
   if(w){const l=el("a","b w",n.estado==="ALQUILER"?"💬 Contactar para arrendar":"💬 WhatsApp");l.href=w;l.target="_blank";l.rel="noopener noreferrer";l.onclick=()=>track(n.id,"CLIC_WHATSAPP");a.appendChild(l)}
@@ -351,13 +392,13 @@ function facades(time){
     ctx.fillStyle=n.estado==="ALQUILER"?"#fde047":mix(n.col,.55);
     ctx.font='8px "Press Start 2P",monospace';ctx.textAlign="center";ctx.textBaseline="middle";
     const lab=n.estado==="ALQUILER"?"SE ALQUILA":n.nombre.toUpperCase();
-    ctx.fillText(lab.slice(0,Math.floor((wp-30)/9)),sx+wp/2,ty+27);
+    ctx.fillText(lab.slice(0,Math.floor((wp-64)/9)),sx+wp/2+10,ty+27);ctx.font='14px serif';ctx.fillText(n.estado==="ALQUILER"?"🪧":n.tp.e,sx+26,ty+27);
     const c2=mix(n.col,.85),k=n.w*2,sw=wp/k;
     for(let i=0;i<k;i++){ctx.fillStyle=i%2?c2:n.col;ctx.fillRect(sx+i*sw,ty+42,sw,18);ctx.beginPath();ctx.arc(sx+i*sw+sw/2,ty+60,sw/2,0,Math.PI);ctx.fill()}
     for(let x=n.dx-h;x<=n.dx+h;x++){
       const cx=x*TS;
       if(x===n.dx){ctx.fillStyle="#f59e0b";ctx.fillRect(cx+2,by-12,TS-4,TS+12);ctx.fillStyle="#0f172a";ctx.fillRect(cx+5,by-8,TS-10,TS+8);ctx.fillStyle="rgba(251,191,36,.25)";ctx.fillRect(cx+7,by-6,TS-14,TS+4)}
-      else{ctx.fillStyle="#0f172a";ctx.fillRect(cx+3,by-8,TS-6,TS+4);ctx.fillStyle=n.estado==="ACTIVO"?"#38bdf8":"#475569";ctx.fillRect(cx+5,by-6,TS-10,TS);ctx.fillStyle="rgba(255,255,255,.4)";ctx.beginPath();ctx.moveTo(cx+7,by+20);ctx.lineTo(cx+16,by-4);ctx.lineTo(cx+21,by-4);ctx.lineTo(cx+12,by+20);ctx.fill()}}
+      else{ctx.fillStyle="#0f172a";ctx.fillRect(cx+3,by-8,TS-6,TS+4);ctx.fillStyle=n.estado==="ACTIVO"?"#38bdf8":"#475569";ctx.fillRect(cx+5,by-6,TS-10,TS);ctx.fillStyle="rgba(255,255,255,.4)";ctx.beginPath();ctx.moveTo(cx+7,by+20);ctx.lineTo(cx+16,by-4);ctx.lineTo(cx+21,by-4);ctx.lineTo(cx+12,by+20);ctx.fill();ctx.font='16px serif';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n.estado==="REMODELACION"?"🚧":n.estado==="ALQUILER"?"":n.tp.v[Math.abs(x-n.dx)%n.tp.v.length],cx+16,by+10)}}
     if(n.estado==="REMODELACION"){ctx.fillStyle="#facc15";ctx.fillRect(sx+4,by+6,wp-8,9);ctx.fillStyle="#090c12";for(let x=sx+6;x<sx+wp-12;x+=16)ctx.fillRect(x,by+6,7,9)}
     if(activeT&&activeT.type==="store"&&activeT.data===n){
       const b=Math.sin(time*7)*4,bx=n.dx*TS+TS/2,bY=by-26+b;
@@ -445,7 +486,7 @@ cv.addEventListener("click",e=>{
       else{teleport(n.dx,n.dy+1);setTimeout(()=>{activeT={type:"store",data:n};interact()},350)}
       return}}});
 
-resize();apply(FB.config,FB.locales,"Cargando");load(false);requestAnimationFrame(loop);
+resize();apply(FB.config,FB.locales,"Cargando",FB.productos);load(false);requestAnimationFrame(loop);
 </script>
 </body>
 </html>
