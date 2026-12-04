@@ -579,9 +579,9 @@
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    const player = {
+const player = {
       x: 12.75 * TILE_SIZE,
-      y: 8.8 * TILE_SIZE,
+      y: 10.6 * TILE_SIZE,
       speed: 205,
       targetX: null,
       targetY: null,
@@ -886,10 +886,10 @@
         }
         player.walkFrame += dt * 10;
 
-        const nextX = player.x + vx * player.speed * dt;
+const nextX = player.x + vx * player.speed * dt;
         const nextY = player.y + vy * player.speed * dt;
-        if (!esBloqueado(nextX, player.y)) player.x = nextX;
-        if (!esBloqueado(player.x, nextY)) player.y = nextY;
+        if (!esBloqueado(nextX, player.y) || esBloqueado(player.x, player.y)) player.x = nextX;
+        if (!esBloqueado(player.x, nextY) || esBloqueado(player.x, player.y)) player.y = nextY;
       } else {
         player.walkFrame = 0;
       }
