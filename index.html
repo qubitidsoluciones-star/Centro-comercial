@@ -99,7 +99,7 @@ footer{background:#131624;border-top:2px solid #1e293b;padding:8px 16px;display:
 
 <div class="mod hide" id="mStore"><div class="card">
   <div class="bar"><div class="url" id="sUrl"></div><a class="b" id="sOpen" target="_blank" rel="noopener noreferrer">Abrir ↗</a><button class="b" id="sX">✕</button></div>
-  <div class="ban" id="sBan"><span class="tag" id="sTag"></span><h2 class="px" id="sName"></h2><p id="sDesc"></p></div>
+  <div class="ban" id="sBan"><img id="sLogo" class="hide" alt="" onerror="this.classList.add('hide')" style="width:72px;height:72px;object-fit:contain;background:#0f172a;border:2px solid #f5b942;border-radius:8px;float:right;margin-left:10px"><span class="tag" id="sTag"></span><h2 class="px" id="sName"></h2><p id="sDesc"></p></div>
   <div class="promo hide" id="sPromo"></div>
   <div class="gr" id="sGr"></div>
   <div class="act" id="sAct"></div>
@@ -139,9 +139,21 @@ const $=id=>document.getElementById(id);
 const player={x:24*TS+16,y:22*TS,dir:"down",frame:0,at:0};
 const cam={x:0,y:0,snap:true};
 const keys={},touch={};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const CHISTES=["¡Psst! Las tiendas con cinta amarilla abren muy pronto. ¡Vuelve a visitarlas!","Dicen que los locales con letrero dorado atienden por WhatsApp al instante.","Yo solo vengo a mirar la fuente... pero hoy también compré algo.","Si ves un local que dice SE ALQUILA, ¡ahí podría estar tu marca!","¡Camina por la alfombra roja, es la ruta oficial del mall!"];
+function recomendar(kind){
+  const l=nodes.filter(n=>n.estado===kind);
+  if(!l.length)return{text:"Hoy está muy tranquilo por aquí... ¡vuelve más tarde!"};
+  const n=rnd(l);
+  const text=kind==="ACTIVO"?`Me dijeron que ${n.nombre} tiene: ${n.promo||"muy buena atención"}. ¿Te llevo?`:`¿Viste que ${n.nombre} está disponible? Ideal para una marca nueva. ¿Te llevo?`;
+  return{text,choices:["Llévame","No, gracias"],onPick:i=>{if(i===0){teleport(n.dx,n.dy+1);setTimeout(()=>{activeT={type:"store",data:n};interact()},350)}}}}
 const npcs=[
 {name:"GUARDIA PIXEL",x:16*TS,y:23*TS,dir:"right",hair:"#facc15",shirt:"#2563eb",ax:"x",min:16*TS,max:21*TS,sp:40,wait:0,say:"¡Bienvenido a Pixel Plaza! Camina hasta una tienda y presiona ESPACIO para entrar."},
-{name:"GUÍA SOFÍA",x:31*TS,y:13*TS,dir:"down",hair:"#ec4899",shirt:"#10b981",ax:"y",min:13*TS,max:20*TS,sp:36,wait:1.5,say:"Tip: abre el MAPA [M] para viajar al instante a cualquier local."}];
+{name:"GUÍA SOFÍA",x:31*TS,y:13*TS,dir:"down",hair:"#ec4899",shirt:"#10b981",ax:"y",min:13*TS,max:20*TS,sp:36,wait:1.5,say:"Tip: abre el MAPA [M] para viajar al instante a cualquier local."},
+{name:"VISITANTE LUNA",x:12*TS,y:12*TS,dir:"right",hair:"#a78bfa",shirt:"#f472b6",ax:"x",min:12*TS,max:36*TS,sp:48,wait:0,fn:()=>recomendar("ACTIVO")},
+{name:"VISITANTE TOMÁS",x:14*TS,y:12*TS,dir:"down",hair:"#92400e",shirt:"#0ea5e9",ax:"y",min:12*TS,max:25*TS,sp:44,wait:2,fn:()=>recomendar("ALQUILER")},
+{name:"VENDEDOR AMBULANTE",x:10*TS,y:32*TS,dir:"right",hair:"#ef4444",shirt:"#f59e0b",ax:"x",min:10*TS,max:38*TS,sp:34,wait:0,fn:()=>({text:rnd(CHISTES)})},
+{name:"NIÑO PIXEL",x:34*TS,y:21*TS,dir:"down",hair:"#22c55e",shirt:"#f97316",ax:"y",min:21*TS,max:25*TS,sp:55,wait:0,fn:()=>({text:rnd(CHISTES)})}];
 
 // ============ UTILIDADES ============
 const estado=s=>{s=String(s||"ACTIVO").trim().toUpperCase();return s==="ALQUILER"||s==="DISPONIBLE"?"ALQUILER":["REMODELACION","REMODELACIÓN","OBRA"].includes(s)?"REMODELACION":"ACTIVO"};
@@ -171,7 +183,7 @@ async function load(force){
   apply(FB.config,FB.locales,"Respaldo")}
 function apply(c,locs,label){
   cfg=c;
-  nodes=locs.slice(0,SLOTS.length).map((l,i)=>{
+  nodes=[...locs].sort((a,b)=>(parseInt(a.orden)||999)-(parseInt(b.orden)||999)).slice(0,SLOTS.length).map((l,i)=>{
     const [dx,dy,w]=SLOTS[i],col=hex(l.avatar_color),est=estado(l.estado);
     return{...l,nombre:String(l.nombre||l.id||"Local"),estado:est,col,dx,dy,w,piso:l.piso||1};
   });
@@ -254,14 +266,22 @@ function interact(){
   else{
     const p=activeT.data;
     p.dir=Math.abs(player.x-p.x)>Math.abs(player.y-p.y)?(player.x<p.x?"left":"right"):(player.y<p.y?"up":"down");
-    openDlg(p.name,p.say,p.hair,p.shirt,null,null)}}
+    if(p.fn){const r=p.fn();openDlg(p.name,r.text,p.hair,p.shirt,r.choices||null,r.onPick||null)}
+    else openDlg(p.name,p.say,p.hair,p.shirt,null,null)}}
 const anyModal=()=>!$("mStore").classList.contains("hide")||!$("mDir").classList.contains("hide");
 function back(){if(dlgS.open)closeDlg();else if(!$("mStore").classList.contains("hide"))closeStore();else if(!$("mDir").classList.contains("hide"))closeDir()}
 
 // ============ VITRINA DEL LOCAL ============
+// Registra eventos (entrar, clic web, clic WhatsApp) en la hoja Leads
+function track(id,evento){
+  if(!id)return;
+  try{fetch(GS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({local_id:id,evento})}).catch(()=>{})}catch(_){}}
 function openStore(n){
   $("sUrl").textContent="🔒 "+(n.url||"pixel-plaza.local/"+n.id);
-  const o=$("sOpen");
+  track(n.id,"ENTRO_LOCAL");
+  const lg=$("sLogo");
+  if(/^https:\/\//i.test(String(n.imagen||""))){lg.src=n.imagen;lg.classList.remove("hide")}else lg.classList.add("hide");
+  const o=$("sOpen");o.onclick=()=>track(n.id,"CLIC_WEB");
   if(n.url&&n.estado==="ACTIVO"){o.href=/^https?:/i.test(n.url)?n.url:"https://"+n.url;o.classList.remove("hide")}else o.classList.add("hide");
   $("sBan").style.background=`linear-gradient(135deg,${n.col} 0%,#0f172a 100%)`;
   $("sTag").textContent=`${n.categoria||"Comercio"} · ${n.estado}`;
@@ -276,7 +296,7 @@ function openStore(n){
   cards.forEach(([t,d])=>{const c=el("div","hc");c.append(el("b",null,t),el("span",null,d));g.appendChild(c)});
   const a=$("sAct");a.innerHTML="";
   const w=waLink(n);
-  if(w){const l=el("a","b w",n.estado==="ALQUILER"?"💬 Contactar para arrendar":"💬 WhatsApp");l.href=w;l.target="_blank";l.rel="noopener noreferrer";a.appendChild(l)}
+  if(w){const l=el("a","b w",n.estado==="ALQUILER"?"💬 Contactar para arrendar":"💬 WhatsApp");l.href=w;l.target="_blank";l.rel="noopener noreferrer";l.onclick=()=>track(n.id,"CLIC_WHATSAPP");a.appendChild(l)}
   const s=el("button","b g","🎮 Volver al mall");s.onclick=closeStore;a.appendChild(s);
   $("mStore").classList.remove("hide")}
 function closeStore(){$("mStore").classList.add("hide");player.y+=12}
