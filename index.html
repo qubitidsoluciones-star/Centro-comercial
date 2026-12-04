@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Centro Comercial Virtual RPG</title>
+  <title>Pixel Plaza RPG - Centro Comercial Virtual</title>
   <style>
     :root {
       --bg-dark: #0b0f17;
@@ -37,7 +37,7 @@
     }
 
     .topbar {
-      height: 52px;
+      height: 54px;
       background: var(--panel-bg);
       border-bottom: 2px solid var(--panel-border);
       display: flex;
@@ -65,8 +65,25 @@
       height: 10px;
       background: #22c55e;
       border: 2px solid #bbf7d0;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
       flex-shrink: 0;
+    }
+
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .floor-pill {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid var(--gold);
+      color: #fde047;
+      white-space: nowrap;
     }
 
     .status-pill {
@@ -77,6 +94,12 @@
       border: 1px solid rgba(20, 148, 173, 0.45);
       color: #7dd3fc;
       white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .status-pill {
+        display: none;
+      }
     }
 
     .topbar-actions {
@@ -95,6 +118,11 @@
       font-weight: bold;
       cursor: pointer;
       border-radius: 4px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
@@ -115,6 +143,16 @@
 
     .btn-gold:hover {
       background: rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-cyan {
+      background: rgba(20, 148, 173, 0.22);
+      border-color: var(--cyan);
+      color: #7dd3fc;
+    }
+
+    .btn-cyan:hover {
+      background: rgba(20, 148, 173, 0.36);
     }
 
     .btn-wa {
@@ -161,6 +199,7 @@
       color: var(--gold);
     }
 
+    /* Cuadro de diálogo RPG inferior */
     .dialogue-box {
       position: absolute;
       left: 50%;
@@ -169,7 +208,7 @@
       width: min(760px, calc(100% - 24px));
       background: var(--panel-bg);
       border: 3px solid var(--gold);
-      box-shadow: 0 0 0 3px #090c12, 0 12px 30px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 0 0 3px #090c12, 0 12px 30px rgba(0, 0, 0, 0.85);
       border-radius: 6px;
       padding: 14px;
       display: none;
@@ -198,8 +237,8 @@
     }
 
     .npc-badge {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 4px;
       border: 2px solid #ffffff;
       display: flex;
@@ -253,16 +292,7 @@
       font-size: 13px;
       line-height: 1.45;
       color: var(--text-main);
-      min-height: 42px;
-    }
-
-    .promo-line {
-      font-size: 12px;
-      color: #7dd3fc;
-      background: rgba(20, 148, 173, 0.14);
-      border-left: 3px solid var(--cyan);
-      padding: 6px 10px;
-      border-radius: 0 4px 4px 0;
+      min-height: 40px;
     }
 
     .dialogue-actions {
@@ -272,10 +302,11 @@
       justify-content: flex-end;
     }
 
+    /* Modales (Vitrina del Local y Directorio) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 13, 0.84);
+      background: rgba(5, 8, 13, 0.86);
       display: none;
       align-items: center;
       justify-content: center;
@@ -288,14 +319,17 @@
     }
 
     .modal-card {
-      width: min(660px, 100%);
-      max-height: 85vh;
+      width: min(680px, 100%);
+      max-height: 88vh;
       overflow-y: auto;
       background: var(--panel-bg);
       border: 2px solid var(--gold);
       border-radius: 6px;
       padding: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .modal-head {
@@ -304,15 +338,113 @@
       justify-content: space-between;
       border-bottom: 1px solid var(--panel-border);
       padding-bottom: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
     }
 
     .modal-head h3 {
       margin: 0;
-      font-size: 14px;
+      font-size: 15px;
       color: var(--gold);
     }
 
+    /* Vitrina interna del local */
+    .store-banner {
+      border-radius: 4px;
+      padding: 14px;
+      border: 1px solid var(--panel-border);
+      background: linear-gradient(135deg, #101622 0%, #1a2333 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .store-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .store-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .store-cat {
+      font-size: 11px;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .store-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin: 4px 0 0 0;
+    }
+
+    .promo-box {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px dashed var(--gold);
+      border-radius: 4px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .promo-box-label {
+      font-size: 10px;
+      font-weight: bold;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .promo-box-text {
+      font-size: 13px;
+      color: #fef08a;
+      font-weight: bold;
+    }
+
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .highlight-card {
+      background: #0e131d;
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .highlight-card strong {
+      font-size: 12px;
+      color: var(--gold);
+    }
+
+    .highlight-card span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .store-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      border-top: 1px solid var(--panel-border);
+      padding-top: 10px;
+    }
+
+    /* Directorio */
     .dir-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -344,6 +476,29 @@
       color: var(--text-muted);
     }
 
+    /* Transición de piso */
+    .floor-flash {
+      position: absolute;
+      inset: 0;
+      background: #05080f;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    .floor-flash.active {
+      opacity: 0.95;
+    }
+
+    /* Controles táctiles */
     .touch-controls {
       position: absolute;
       inset: 0;
@@ -421,10 +576,14 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-dot" id="connDot"></span>
-      <span id="mallTitle">Centro Comercial Virtual RPG</span>
+      <span id="mallTitle">Pixel Plaza RPG</span>
     </div>
-    <span class="status-pill" id="syncStatus">Conectando...</span>
+    <div class="hud-badges">
+      <span class="floor-pill" id="floorBadge">PISO 1 · GALERÍA</span>
+      <span class="status-pill" id="syncStatus">Conectando...</span>
+    </div>
     <div class="topbar-actions">
+      <button class="btn btn-cyan" id="btnSwitchFloor">SUBIR PISO 2</button>
       <button class="btn btn-gold" id="btnDirectorio">DIRECTORIO</button>
       <button class="btn" id="btnSync">SYNC</button>
     </div>
@@ -432,8 +591,10 @@
 
   <main class="game-wrap">
     <div class="hud-hint">
-      Mover: <strong>WASD / Flechas / Clic</strong> · Interactuar: <strong>Espacio / Enter</strong>
+      Mover: <strong>WASD / Flechas / Clic</strong> · Entrar / Escaleras: <strong>Espacio / Enter</strong>
     </div>
+
+    <div class="floor-flash" id="floorFlash">SUBIENDO AL PISO 2...</div>
 
     <canvas id="gameCanvas"></canvas>
 
@@ -454,6 +615,7 @@
       </div>
     </div>
 
+    <!-- Cuadro de diálogo RPG al acercarse a un local -->
     <section class="dialogue-box" id="dialogueBox" aria-live="polite">
       <div class="dialogue-header">
         <div class="dialogue-title-group">
@@ -467,30 +629,62 @@
       </div>
 
       <div class="dialogue-body" id="dlgTexto"></div>
-      <div class="promo-line" id="dlgPromo" style="display:none;"></div>
-
       <div class="dialogue-actions" id="dlgActions"></div>
     </section>
   </main>
 
+  <!-- Modal Vitrina Interna del Local (Promos, Destacados, Link y WhatsApp) -->
+  <div class="modal-backdrop" id="storeModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="storeModalHeader">VITRINA DEL LOCAL</h3>
+        <button class="btn" id="btnCloseStoreModal">SALIR DEL LOCAL</button>
+      </div>
+
+      <div class="store-banner" id="storeBanner">
+        <div class="store-banner-top">
+          <div>
+            <div class="store-cat" id="storeCat">Categoría</div>
+            <div class="store-title" id="storeName">Nombre del Local</div>
+          </div>
+          <span class="estado-tag estado-ACTIVO" id="storeEstado">ACTIVO</span>
+        </div>
+        <p class="store-desc" id="storeDesc"></p>
+      </div>
+
+      <div class="promo-box" id="storePromoBox">
+        <span class="promo-box-label">★ Promoción / Destacado del Día</span>
+        <span class="promo-box-text" id="storePromoText"></span>
+      </div>
+
+      <div class="highlights-grid" id="storeHighlights"></div>
+
+      <div class="store-footer-actions" id="storeFooterActions"></div>
+    </div>
+  </div>
+
+  <!-- Modal Directorio General (Piso 1 y Piso 2) -->
   <div class="modal-backdrop" id="dirModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>DIRECTORIO DE LOCALES</h3>
-        <button class="btn" id="btnCloseModal">CERRAR</button>
+        <h3>DIRECTORIO GENERAL (PISO 1 Y PISO 2)</h3>
+        <button class="btn" id="btnCloseDirModal">CERRAR</button>
       </div>
       <div class="dir-grid" id="dirGrid"></div>
     </div>
   </div>
 
   <script>
+    // =========================================================================
+    // URL DE GOOGLE APPS SCRIPT CONECTADA A TU HOJA
+    // =========================================================================
     const GS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyXmTyKkEtfUTyy4VZwMITYRXcdUpVdmN2Q9m1N3xt07OEO_7WaPf2q6V0WZwrR1kQH/exec";
-    const CACHE_KEY = "cc_rpg_github_cache_v2";
+    const CACHE_KEY = "cc_rpg_2pisos_cache_v1";
     const CACHE_MS = 5 * 60 * 1000;
 
     const FALLBACK_DATA = {
       config: {
-        nombre_mall: "Centro Comercial Virtual RPG",
+        nombre_mall: "Pixel Plaza RPG",
         whatsapp_admin: "573000000000",
         mensaje_alquiler: "Hola, vi un local disponible en el Centro Comercial Virtual y quiero información para promocionar mi marca."
       },
@@ -499,90 +693,146 @@
           id: "local_01",
           estado: "ACTIVO",
           nombre: "TechStore Centro",
-          categoria: "Tecnología",
-          descripcion: "Accesorios gamer, periféricos y soporte técnico rápido.",
+          categoria: "Tecnología · Piso 1",
+          descripcion: "Accesorios gamer, periféricos, consolas retro y soporte técnico especializado.",
           url: "https://ejemplo.com/techstore",
           whatsapp: "573001112233",
           avatar_color: "#1494AD",
-          promo: "10% de descuento mencionando el Centro Comercial"
+          promo: "10% de descuento mencionando Pixel Plaza RPG"
         },
         {
           id: "local_02",
           estado: "ALQUILER",
           nombre: "Local Disponible #02",
-          categoria: "Disponible",
-          descripcion: "Espacio ideal para tu marca, catálogo web o tienda online. Escríbenos para activar tu vitrina.",
+          categoria: "Disponible · Piso 1",
+          descripcion: "Espacio estratégico frente al pasillo principal para tu marca, catálogo web o tienda online.",
           url: "",
           whatsapp: "",
           avatar_color: "#d4af37",
-          promo: "Promoción de lanzamiento primer mes"
+          promo: "Tarifa especial de lanzamiento primer mes"
         },
         {
           id: "local_03",
           estado: "REMODELACION",
-          nombre: "Café & Panadería 16-Bit",
-          categoria: "Gastronomía",
-          descripcion: "Estamos adecuando nuestra nueva vitrina digital y menú interactivo. Próxima apertura.",
-          url: "https://ejemplo.com/cafe",
+          nombre: "Librería & Cómics Arcana",
+          categoria: "Cultura · Piso 1",
+          descripcion: "Estamos preparando nuestra vitrina interactiva con novelas gráficas, manga y libros de colección.",
+          url: "https://ejemplo.com/arcana",
           whatsapp: "573004445566",
           avatar_color: "#1A801C",
-          promo: "Combo apertura muy pronto"
+          promo: "Preventa exclusiva en nuestra apertura"
         },
         {
           id: "local_04",
           estado: "ACTIVO",
           nombre: "Moda & Estilo Urbano",
-          categoria: "Ropa y Accesorios",
-          descripcion: "Colección de temporada, envíos nacionales y catálogo directo por WhatsApp.",
+          categoria: "Ropa y Accesorios · Piso 1",
+          descripcion: "Colección de temporada, calzado urbano y catálogo directo con envíos a todo el país.",
           url: "https://ejemplo.com/moda",
           whatsapp: "573007778899",
           avatar_color: "#d4af37",
-          promo: "Envío gratis en compras seleccionadas"
+          promo: "Envío gratis en compras superiores a $120.000"
         },
         {
           id: "local_05",
           estado: "ALQUILER",
           nombre: "Local Disponible #05",
-          categoria: "Disponible",
-          descripcion: "Atrae visitantes explorando el mapa y llévalos directo a tu web o WhatsApp.",
+          categoria: "Disponible · Piso 1",
+          descripcion: "Conecta tu página web o WhatsApp Business con los visitantes que exploran el centro comercial.",
           url: "",
           whatsapp: "",
           avatar_color: "#1494AD",
-          promo: "Espacio listo para publicar tu enlace"
+          promo: "Incluye avatar personalizado y vitrina de promos"
+        },
+        {
+          id: "local_06",
+          estado: "ACTIVO",
+          nombre: "Burger & Fries 16-Bit",
+          categoria: "Plazoleta de Comidas · Piso 2",
+          descripcion: "Hamburguesas artesanales, papas crujientes y malteadas en la plazoleta del segundo piso.",
+          url: "https://ejemplo.com/burger16",
+          whatsapp: "573008889900",
+          avatar_color: "#e09f1f",
+          promo: "Combo Doble + Bebida con 15% OFF hoy"
+        },
+        {
+          id: "local_07",
+          estado: "ACTIVO",
+          nombre: "Café & Repostería Altura",
+          categoria: "Plazoleta de Comidas · Piso 2",
+          descripcion: "Café de origen, postres caseros y desayunos tradicionales frente al mirador.",
+          url: "https://ejemplo.com/cafealtura",
+          whatsapp: "573002223344",
+          avatar_color: "#1A801C",
+          promo: "2x1 en capuchino y torta de almojábana en la tarde"
+        },
+        {
+          id: "local_08",
+          estado: "ALQUILER",
+          nombre: "Local Plazoleta #08",
+          categoria: "Plazoleta de Comidas · Piso 2",
+          descripcion: "Local disponible en zona gastronómica de alto flujo. Ideal para comidas rápidas, jugos o postres.",
+          url: "",
+          whatsapp: "",
+          avatar_color: "#d4af37",
+          promo: "Espacio listo para publicar tu menú digital"
         }
       ]
     };
 
-    const MAP_SLOTS = [
-      { x: 4,  y: 3,  w: 4.5, h: 3.2 },
-      { x: 10.5, y: 3,  w: 4.5, h: 3.2 },
-      { x: 17, y: 3,  w: 4.5, h: 3.2 },
-      { x: 6,  y: 12, w: 4.5, h: 3.2 },
-      { x: 14.5, y: 12, w: 4.5, h: 3.2 }
-    ];
+    // Distribución de locales por piso
+    // Piso 1: 5 locales (3 arriba, 2 abajo) + Escalera eléctrica a la derecha
+    // Piso 2: 3 locales en plazoleta arriba + Zona de mesas abajo + Escalera eléctrica a la derecha
+    const FLOOR_SLOTS = {
+      1: [
+        { x: 3.2,  y: 2.8,  w: 4.4, h: 3.1 },
+        { x: 9.2,  y: 2.8,  w: 4.4, h: 3.1 },
+        { x: 15.2, y: 2.8,  w: 4.4, h: 3.1 },
+        { x: 5.0,  y: 12.2, w: 4.4, h: 3.1 },
+        { x: 13.0, y: 12.2, w: 4.4, h: 3.1 }
+      ],
+      2: [
+        { x: 3.2,  y: 2.8,  w: 4.4, h: 3.1 },
+        { x: 9.2,  y: 2.8,  w: 4.4, h: 3.1 },
+        { x: 15.2, y: 2.8,  w: 4.4, h: 3.1 }
+      ]
+    };
 
-    const DECOR_PLANTS = [
-      { x: 2.5, y: 6.8 }, { x: 22.5, y: 6.8 },
-      { x: 2.5, y: 11.2 }, { x: 22.5, y: 11.2 }
+    // Escalera eléctrica ubicada en ambos pisos
+    const ESCALATOR_ZONE = {
+      x: 21.0,
+      y: 7.4,
+      w: 2.2,
+      h: 3.4
+    };
+
+    // Mesas de la plazoleta de comidas en Piso 2
+    const FOOD_TABLES = [
+      { x: 5.5,  y: 13.2 },
+      { x: 9.5,  y: 13.2 },
+      { x: 13.5, y: 13.2 },
+      { x: 17.5, y: 13.2 }
     ];
 
     const TILE_SIZE = 48;
     const MAP_COLS = 25;
-    const MAP_ROWS = 19;
+    const MAP_ROWS = 18;
     const MAP_WIDTH = MAP_COLS * TILE_SIZE;
     const MAP_HEIGHT = MAP_ROWS * TILE_SIZE;
 
     let mallConfig = { ...FALLBACK_DATA.config };
     let localesList = [...FALLBACK_DATA.locales];
-    let localNodes = [];
+    let currentFloor = 1;
+    let floorNodes = { 1: [], 2: [] };
 
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-const player = {
-      x: 12.75 * TILE_SIZE,
-      y: 10.6 * TILE_SIZE,
-      speed: 205,
+    // Aparición segura debajo de la fuente central en Piso 1
+    const player = {
+      x: 11.4 * TILE_SIZE,
+      y: 10.7 * TILE_SIZE,
+      speed: 210,
       targetX: null,
       targetY: null,
       facing: "down",
@@ -592,6 +842,7 @@ const player = {
     const keys = { up: false, down: false, left: false, right: false };
     let activeLocal = null;
     let nearbyLocal = null;
+    let nearEscalator = false;
     let typewriterTimer = null;
     let animClock = 0;
 
@@ -602,13 +853,35 @@ const player = {
       return "ACTIVO";
     }
 
-    function construirNodosDelMapa() {
-      localNodes = localesList.slice(0, MAP_SLOTS.length).map((loc, idx) => {
-        const slot = MAP_SLOTS[idx];
-        const estado = normalizarEstado(loc.estado);
+    function construirNodosPorPiso() {
+      // Combinar locales de Sheets con los del Piso 2 si en Sheets hay 5 o menos
+      let todos = [...localesList];
+      if (todos.length <= 5) {
+        const extraPiso2 = FALLBACK_DATA.locales.slice(5);
+        todos = [...todos, ...extraPiso2];
+      }
+
+      const p1Raw = todos.slice(0, FLOOR_SLOTS[1].length);
+      const p2Raw = todos.slice(FLOOR_SLOTS[1].length, FLOOR_SLOTS[1].length + FLOOR_SLOTS[2].length);
+
+      floorNodes[1] = p1Raw.map((loc, idx) => {
+        const slot = FLOOR_SLOTS[1][idx];
         return {
           ...loc,
-          estado,
+          piso: 1,
+          estado: normalizarEstado(loc.estado),
+          slot,
+          doorX: (slot.x + slot.w / 2) * TILE_SIZE,
+          doorY: (slot.y + slot.h) * TILE_SIZE + 16
+        };
+      });
+
+      floorNodes[2] = p2Raw.map((loc, idx) => {
+        const slot = FLOOR_SLOTS[2][idx];
+        return {
+          ...loc,
+          piso: 2,
+          estado: normalizarEstado(loc.estado),
           slot,
           doorX: (slot.x + slot.w / 2) * TILE_SIZE,
           doorY: (slot.y + slot.h) * TILE_SIZE + 16
@@ -621,12 +894,12 @@ const player = {
       const localNum = String(local.whatsapp || "").replace(/\D/g, "");
 
       if (local.estado === "ALQUILER") {
-        const msg = `${mallConfig.mensaje_alquiler || "Hola, me interesa el local disponible."} (${local.nombre || local.id})`;
+        const msg = `${mallConfig.mensaje_alquiler || "Hola, me interesa el local disponible."} (${local.nombre || local.id} - Piso ${local.piso || 1})`;
         return adminNum ? `https://wa.me/${adminNum}?text=${encodeURIComponent(msg)}` : "#";
       }
 
       const targetNum = localNum || adminNum;
-      const msg = `Hola, vengo desde ${mallConfig.nombre_mall || "el Centro Comercial Virtual"} y me gustaría saber más sobre ${local.nombre || "su local"}.`;
+      const msg = `Hola, vengo desde ${mallConfig.nombre_mall || "Pixel Plaza RPG"} y me gustaría saber más sobre ${local.nombre || "su local"}.`;
       return targetNum ? `https://wa.me/${targetNum}?text=${encodeURIComponent(msg)}` : "#";
     }
 
@@ -673,13 +946,51 @@ const player = {
     function aplicarDatos(cfg, locs, etiquetaEstado) {
       mallConfig = cfg;
       localesList = locs;
-      document.getElementById("mallTitle").textContent = mallConfig.nombre_mall || "Centro Comercial Virtual RPG";
-      document.title = mallConfig.nombre_mall || "Centro Comercial Virtual RPG";
-      document.getElementById("syncStatus").textContent = `${etiquetaEstado} · ${localesList.length} locales`;
-      construirNodosDelMapa();
+      document.getElementById("mallTitle").textContent = mallConfig.nombre_mall || "Pixel Plaza RPG";
+      document.title = mallConfig.nombre_mall || "Pixel Plaza RPG";
+      construirNodosPorPiso();
+      const totalVisibles = floorNodes[1].length + floorNodes[2].length;
+      document.getElementById("syncStatus").textContent = `${etiquetaEstado} · ${totalVisibles} locales`;
       renderDirectorio();
     }
 
+    function cambiarPiso(nuevoPiso, posX = null, posY = null) {
+      if (nuevoPiso === currentFloor) return;
+      cerrarDialogo();
+      cerrarVitrina();
+
+      const flash = document.getElementById("floorFlash");
+      flash.textContent = nuevoPiso === 2
+        ? "SUBIENDO POR ESCALERA ELÉCTRICA AL PISO 2..."
+        : "BAJANDO POR ESCALERA ELÉCTRICA AL PISO 1...";
+      flash.classList.add("active");
+
+      setTimeout(() => {
+        currentFloor = nuevoPiso;
+        player.targetX = null;
+        player.targetY = null;
+
+        if (posX !== null && posY !== null) {
+          player.x = posX;
+          player.y = posY;
+        } else {
+          // Dejar al jugador frente a la escalera eléctrica del nuevo piso
+          player.x = (ESCALATOR_ZONE.x - 0.8) * TILE_SIZE;
+          player.y = (ESCALATOR_ZONE.y + ESCALATOR_ZONE.h / 2) * TILE_SIZE;
+        }
+
+        document.getElementById("floorBadge").textContent = currentFloor === 1
+          ? "PISO 1 · GALERÍA"
+          : "PISO 2 · PLAZOLETA";
+        document.getElementById("btnSwitchFloor").textContent = currentFloor === 1
+          ? "SUBIR PISO 2"
+          : "BAJAR PISO 1";
+
+        flash.classList.remove("active");
+      }, 240);
+    }
+
+    // 1) Diálogo rápido estilo RPG en la puerta
     function abrirDialogoLocal(local) {
       activeLocal = local;
       player.targetX = null;
@@ -691,7 +1002,6 @@ const player = {
       const catEl = document.getElementById("dlgCategoria");
       const estEl = document.getElementById("dlgEstado");
       const textoEl = document.getElementById("dlgTexto");
-      const promoEl = document.getElementById("dlgPromo");
       const actionsEl = document.getElementById("dlgActions");
 
       const colorAvatar = local.avatar_color || (local.estado === "ALQUILER" ? "#d4af37" : "#1494AD");
@@ -699,46 +1009,39 @@ const player = {
       badge.textContent = (local.nombre || "LC").slice(0, 2).toUpperCase();
 
       nombreEl.textContent = local.nombre || local.id;
-      catEl.textContent = local.categoria || "Comercio";
+      catEl.textContent = `${local.categoria || "Comercio"} · Piso ${local.piso || currentFloor}`;
 
       estEl.textContent = local.estado;
       estEl.className = `estado-tag estado-${local.estado}`;
 
-      let mensajeBase = local.descripcion || "";
-      if (local.estado === "ALQUILER" && !mensajeBase) {
-        mensajeBase = "¡Este local está disponible! Contáctanos por WhatsApp para publicar tu marca, catálogo y enlace directo.";
-      } else if (local.estado === "REMODELACION" && !mensajeBase) {
-        mensajeBase = "Este local está en remodelación preparando su nueva vitrina digital.";
+      let saludo = "";
+      if (local.estado === "ALQUILER") {
+        saludo = `¡Hola! Este local en el Piso ${local.piso || currentFloor} está disponible para tu marca. Entra para ver los beneficios o escríbenos directo.`;
+      } else if (local.estado === "REMODELACION") {
+        saludo = `Estamos adecuando este espacio en el Piso ${local.piso || currentFloor}. ¡Muy pronto gran apertura con promociones especiales!`;
+      } else {
+        saludo = `¡Bienvenido a ${local.nombre}! Entra al local para explorar nuestras promociones, destacados y enlace directo.`;
       }
 
       clearInterval(typewriterTimer);
       textoEl.textContent = "";
       let idx = 0;
       typewriterTimer = setInterval(() => {
-        textoEl.textContent += mensajeBase.charAt(idx);
+        textoEl.textContent += saludo.charAt(idx);
         idx++;
-        if (idx >= mensajeBase.length) clearInterval(typewriterTimer);
-      }, 14);
-
-      if (local.promo && String(local.promo).trim() !== "") {
-        promoEl.style.display = "block";
-        promoEl.textContent = `★ ${local.promo}`;
-      } else {
-        promoEl.style.display = "none";
-      }
+        if (idx >= saludo.length) clearInterval(typewriterTimer);
+      }, 12);
 
       actionsEl.innerHTML = "";
 
-      if (local.estado === "ACTIVO" && local.url && String(local.url).trim() !== "") {
-        const btnWeb = document.createElement("a");
-        btnWeb.className = "btn btn-gold";
-        btnWeb.href = local.url.startsWith("http") ? local.url : `https://${local.url}`;
-        btnWeb.target = "_blank";
-        btnWeb.rel = "noopener noreferrer";
-        btnWeb.style.textDecoration = "none";
-        btnWeb.textContent = "VISITAR PÁGINA";
-        actionsEl.appendChild(btnWeb);
-      }
+      const btnEntrar = document.createElement("button");
+      btnEntrar.className = "btn btn-gold";
+      btnEntrar.textContent = local.estado === "ALQUILER" ? "VER PROPUESTA DE LOCAL" : "ENTRAR AL LOCAL";
+      btnEntrar.onclick = () => {
+        cerrarDialogo();
+        abrirVitrinaLocal(local);
+      };
+      actionsEl.appendChild(btnEntrar);
 
       const waUrl = construirEnlaceWhatsApp(local);
       if (waUrl && waUrl !== "#") {
@@ -747,14 +1050,13 @@ const player = {
         btnWa.href = waUrl;
         btnWa.target = "_blank";
         btnWa.rel = "noopener noreferrer";
-        btnWa.style.textDecoration = "none";
-        btnWa.textContent = local.estado === "ALQUILER" ? "CONSULTAR ARRIENDO (WA)" : "WHATSAPP";
+        btnWa.textContent = local.estado === "ALQUILER" ? "WHATSAPP ARRIENDO" : "WHATSAPP";
         actionsEl.appendChild(btnWa);
       }
 
       const btnCerrar = document.createElement("button");
       btnCerrar.className = "btn";
-      btnCerrar.textContent = "SALIR";
+      btnCerrar.textContent = "SEGUIR EXPLORANDO";
       btnCerrar.onclick = cerrarDialogo;
       actionsEl.appendChild(btnCerrar);
 
@@ -767,30 +1069,134 @@ const player = {
       document.getElementById("dialogueBox").classList.remove("active");
     }
 
+    // 2) Vitrina interna completa al "Entrar al local" (Promos, Destacados, Web y WA)
+    function abrirVitrinaLocal(local) {
+      const modal = document.getElementById("storeModal");
+      const accent = local.avatar_color || "#d4af37";
+
+      document.getElementById("storeModalHeader").textContent = `INTERIOR · ${(local.nombre || local.id).toUpperCase()}`;
+      document.getElementById("storeCat").textContent = `${local.categoria || "Comercio"} · PISO ${local.piso || currentFloor}`;
+      document.getElementById("storeName").textContent = local.nombre || local.id;
+      document.getElementById("storeDesc").textContent = local.descripcion || "Explora nuestros productos y atención personalizada.";
+
+      const banner = document.getElementById("storeBanner");
+      banner.style.borderLeft = `4px solid ${accent}`;
+
+      const estEl = document.getElementById("storeEstado");
+      estEl.textContent = local.estado;
+      estEl.className = `estado-tag estado-${local.estado}`;
+
+      const promoBox = document.getElementById("storePromoBox");
+      const promoText = document.getElementById("storePromoText");
+      if (local.promo && String(local.promo).trim() !== "") {
+        promoBox.style.display = "flex";
+        promoText.textContent = local.promo;
+      } else {
+        promoBox.style.display = "none";
+      }
+
+      // Tarjetas de destacados según estado del local
+      const highlightsEl = document.getElementById("storeHighlights");
+      highlightsEl.innerHTML = "";
+
+      const tarjetas = local.estado === "ALQUILER"
+        ? [
+            { titulo: "Visibilidad Interactiva", detalle: "Tu marca con avatar propio y letrero en el recorrido RPG." },
+            { titulo: "Tráfico Directo", detalle: "Botón directo a tu página web, catálogo o WhatsApp." },
+            { titulo: "Gestión Dinámica", detalle: "Actualiza tus promociones y ofertas en tiempo real." }
+          ]
+        : local.estado === "REMODELACION"
+        ? [
+            { titulo: "Próxima Apertura", detalle: "Estamos preparando nuestro catálogo digital y sorpresas." },
+            { titulo: "Contacto Anticipado", detalle: "Escríbenos por WhatsApp para reservas o información." }
+          ]
+        : [
+            { titulo: "Atención Directa", detalle: "Consulta disponibilidad y pedidos sin intermediarios." },
+            { titulo: "Catálogo Digital", detalle: "Explora productos destacados en nuestra página oficial." },
+            { titulo: "Beneficio Visitante", detalle: "Menciona que vienes desde el Centro Comercial Virtual." }
+          ];
+
+      tarjetas.forEach((t) => {
+        const div = document.createElement("div");
+        div.className = "highlight-card";
+        div.innerHTML = `<strong>${t.titulo}</strong><span>${t.detalle}</span>`;
+        highlightsEl.appendChild(div);
+      });
+
+      const footerActions = document.getElementById("storeFooterActions");
+      footerActions.innerHTML = "";
+
+      if (local.estado === "ACTIVO" && local.url && String(local.url).trim() !== "") {
+        const btnWeb = document.createElement("a");
+        btnWeb.className = "btn btn-gold";
+        btnWeb.href = local.url.startsWith("http") ? local.url : `https://${local.url}`;
+        btnWeb.target = "_blank";
+        btnWeb.rel = "noopener noreferrer";
+        btnWeb.textContent = "ABRIR PÁGINA WEB DEL LOCAL";
+        footerActions.appendChild(btnWeb);
+      }
+
+      const waUrl = construirEnlaceWhatsApp(local);
+      if (waUrl && waUrl !== "#") {
+        const btnWa = document.createElement("a");
+        btnWa.className = "btn btn-wa";
+        btnWa.href = waUrl;
+        btnWa.target = "_blank";
+        btnWa.rel = "noopener noreferrer";
+        btnWa.textContent = local.estado === "ALQUILER" ? "CONTACTAR PARA ARRENDAR (WA)" : "CHATEAR POR WHATSAPP";
+        footerActions.appendChild(btnWa);
+      }
+
+      const btnSalir = document.createElement("button");
+      btnSalir.className = "btn";
+      btnSalir.textContent = "VOLVER AL PASILLO";
+      btnSalir.onclick = cerrarVitrina;
+      footerActions.appendChild(btnSalir);
+
+      modal.classList.add("active");
+    }
+
+    function cerrarVitrina() {
+      document.getElementById("storeModal").classList.remove("active");
+    }
+
     function renderDirectorio() {
       const grid = document.getElementById("dirGrid");
       grid.innerHTML = "";
-      localNodes.forEach((loc) => {
+      const todos = [...floorNodes[1], ...floorNodes[2]];
+
+      todos.forEach((loc) => {
         const card = document.createElement("div");
         card.className = "dir-item";
         card.innerHTML = `
           <div class="dir-item-top">
-            <span>${loc.nombre || loc.id}</span>
+            <span>[P${loc.piso}] ${loc.nombre || loc.id}</span>
             <span class="estado-tag estado-${loc.estado}">${loc.estado}</span>
           </div>
-          <p>${loc.categoria || "Comercio"} — ${loc.descripcion || "Sin descripción"}</p>
+          <p>${loc.promo ? "★ " + loc.promo : (loc.descripcion || "Sin descripción")}</p>
         `;
         const btnIr = document.createElement("button");
         btnIr.className = "btn btn-gold";
-        btnIr.textContent = "IR AL LOCAL";
+        btnIr.textContent = `IR AL LOCAL (PISO ${loc.piso})`;
         btnIr.onclick = () => {
           document.getElementById("dirModal").classList.remove("active");
           cerrarDialogo();
-          player.x = loc.doorX;
-          player.y = loc.doorY + 14;
-          player.targetX = null;
-          player.targetY = null;
-          abrirDialogoLocal(loc);
+          cerrarVitrina();
+
+          const irAlNodo = () => {
+            player.x = loc.doorX;
+            player.y = loc.doorY + 14;
+            player.targetX = null;
+            player.targetY = null;
+            abrirDialogoLocal(loc);
+          };
+
+          if (currentFloor !== loc.piso) {
+            cambiarPiso(loc.piso, loc.doorX, loc.doorY + 14);
+            setTimeout(() => abrirDialogoLocal(loc), 280);
+          } else {
+            irAlNodo();
+          }
         };
         card.appendChild(btnIr);
         grid.appendChild(card);
@@ -827,15 +1233,27 @@ const player = {
         return true;
       }
 
-      // Fuente central (col 12.75, fila 9)
-      const fX = 12.75 * TILE_SIZE;
-      const fY = 9.1 * TILE_SIZE;
-      if (Math.hypot(px - fX, py - fY) < 42) {
-        return true;
+      // Fuente central solo en Piso 1
+      if (currentFloor === 1) {
+        const fX = 11.4 * TILE_SIZE;
+        const fY = 8.9 * TILE_SIZE;
+        if (Math.hypot(px - fX, py - fY) < 38) {
+          return true;
+        }
       }
 
-      // Bloques de locales
-      for (const node of localNodes) {
+      // Mesas de la plazoleta de comidas solo en Piso 2
+      if (currentFloor === 2) {
+        for (const t of FOOD_TABLES) {
+          if (Math.hypot(px - t.x * TILE_SIZE, py - t.y * TILE_SIZE) < 26) {
+            return true;
+          }
+        }
+      }
+
+      // Bloques de locales del piso actual
+      const nodes = floorNodes[currentFloor] || [];
+      for (const node of nodes) {
         const rx = node.slot.x * TILE_SIZE;
         const ry = node.slot.y * TILE_SIZE;
         const rw = node.slot.w * TILE_SIZE;
@@ -849,7 +1267,9 @@ const player = {
 
     function update(dt) {
       animClock += dt;
-      if (activeLocal) return;
+      const storeOpen = document.getElementById("storeModal").classList.contains("active");
+      const dirOpen = document.getElementById("dirModal").classList.contains("active");
+      if (activeLocal || storeOpen || dirOpen) return;
 
       let vx = 0;
       let vy = 0;
@@ -886,7 +1306,7 @@ const player = {
         }
         player.walkFrame += dt * 10;
 
-const nextX = player.x + vx * player.speed * dt;
+        const nextX = player.x + vx * player.speed * dt;
         const nextY = player.y + vy * player.speed * dt;
         if (!esBloqueado(nextX, player.y) || esBloqueado(player.x, player.y)) player.x = nextX;
         if (!esBloqueado(player.x, nextY) || esBloqueado(player.x, player.y)) player.y = nextY;
@@ -894,102 +1314,160 @@ const nextX = player.x + vx * player.speed * dt;
         player.walkFrame = 0;
       }
 
+      // Detectar cercanía a locales del piso actual
       nearbyLocal = null;
-      for (const node of localNodes) {
+      const nodes = floorNodes[currentFloor] || [];
+      for (const node of nodes) {
         const d = Math.hypot(player.x - node.doorX, player.y - node.doorY);
         if (d < 56) {
           nearbyLocal = node;
           break;
         }
       }
+
+      // Detectar cercanía a la escalera eléctrica
+      const escCenterX = (ESCALATOR_ZONE.x + ESCALATOR_ZONE.w / 2) * TILE_SIZE;
+      const escCenterY = (ESCALATOR_ZONE.y + ESCALATOR_ZONE.h / 2) * TILE_SIZE;
+      nearEscalator = Math.hypot(player.x - escCenterX, player.y - escCenterY) < 68;
     }
 
     function drawFuente(cx, cy) {
-      // Borde exterior de piedra
       ctx.fillStyle = "#2b3548";
       ctx.beginPath();
-      ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 35, 0, Math.PI * 2);
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#475569";
       ctx.stroke();
 
-      // Agua
       ctx.fillStyle = "#0e7490";
       ctx.beginPath();
-      ctx.arc(cx, cy, 31, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
       ctx.fill();
 
-      // Ondas animadas
-      const pulse = ((animClock * 18) % 18) + 6;
+      const pulse = ((animClock * 16) % 16) + 6;
       ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Centro de piedra
       ctx.fillStyle = "#64748b";
       ctx.beginPath();
-      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 7, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    function drawPlanta(px, py) {
-      // Maceta
-      ctx.fillStyle = "#7c2d12";
-      ctx.fillRect(px - 10, py - 4, 20, 14);
-      ctx.strokeStyle = "#c2410c";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(px - 10, py - 4, 20, 14);
+    function drawEscaleraElectrica() {
+      const ex = ESCALATOR_ZONE.x * TILE_SIZE;
+      const ey = ESCALATOR_ZONE.y * TILE_SIZE;
+      const ew = ESCALATOR_ZONE.w * TILE_SIZE;
+      const eh = ESCALATOR_ZONE.h * TILE_SIZE;
 
-      // Follaje
-      ctx.fillStyle = "#15803d";
+      // Marco metálico
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = nearEscalator ? "#d4af37" : "#64748b";
+      ctx.lineWidth = 3;
+      ctx.fillRect(ex, ey, ew, eh);
+      ctx.strokeRect(ex, ey, ew, eh);
+
+      // Peldaños animados
+      const dir = currentFloor === 1 ? -1 : 1; // Sube en P1, baja en P2
+      const offset = ((animClock * 28 * dir) % 16 + 16) % 16;
+
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(px, py - 11, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#22c55e";
+      ctx.rect(ex + 8, ey + 6, ew - 16, eh - 12);
+      ctx.clip();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(ex + 8, ey + 6, ew - 16, eh - 12);
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      for (let sy = ey - 16 + offset; sy < ey + eh + 16; sy += 16) {
+        ctx.beginPath();
+        ctx.moveTo(ex + 10, sy);
+        ctx.lineTo(ex + ew - 10, sy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Pasamanos laterales dorados
+      ctx.fillStyle = "#d4af37";
+      ctx.fillRect(ex + 2, ey + 4, 5, eh - 8);
+      ctx.fillRect(ex + ew - 7, ey + 4, 5, eh - 8);
+
+      // Etiqueta superior
+      ctx.fillStyle = "#141821";
+      ctx.fillRect(ex - 10, ey - 24, ew + 20, 18);
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(ex - 10, ey - 24, ew + 20, 18);
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 10px Courier New";
+      ctx.textAlign = "center";
+      ctx.fillText(currentFloor === 1 ? "▲ SUBIR PISO 2" : "▼ BAJAR PISO 1", ex + ew / 2, ey - 12);
+
+      if (nearEscalator) {
+        const floatY = Math.sin(animClock * 6) * 2.5;
+        ctx.fillStyle = "#141821";
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 2;
+        ctx.fillRect(ex - 8, ey + eh + 6 + floatY, ew + 16, 19);
+        ctx.strokeRect(ex - 8, ey + eh + 6 + floatY, ew + 16, 19);
+        ctx.fillStyle = "#86efac";
+        ctx.fillText("[A / ESPACIO]", ex + ew / 2, ey + eh + 19 + floatY);
+      }
+    }
+
+    function drawMesaPlazoleta(tx, ty) {
+      // Sillas
+      ctx.fillStyle = "#1494ad";
+      ctx.fillRect(tx - 24, ty - 7, 8, 14);
+      ctx.fillRect(tx + 16, ty - 7, 8, 14);
+
+      // Mesa
+      ctx.fillStyle = "#334155";
       ctx.beginPath();
-      ctx.arc(px - 4, py - 14, 7, 0, Math.PI * 2);
+      ctx.arc(tx, ty, 15, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 2;
+      ctx.stroke();
     }
 
     function drawPersonaje(px, py, isPlayer, colorMain, walkPhase) {
       const bob = Math.abs(Math.sin(walkPhase)) * 3;
       const swing = Math.sin(walkPhase) * 4;
 
-      // Sombra
       ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
       ctx.beginPath();
       ctx.ellipse(px, py + 13, 11, 5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Piernas
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(px - 7, py + 4 - bob * 0.4, 5, 9 + swing * 0.4);
       ctx.fillRect(px + 2, py + 4 - bob * 0.4, 5, 9 - swing * 0.4);
 
-      // Torso
       ctx.fillStyle = colorMain;
       ctx.fillRect(px - 8, py - 5 - bob, 16, 11);
       ctx.strokeStyle = "#f8fafc";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(px - 8, py - 5 - bob, 16, 11);
 
-      // Cabeza
       ctx.fillStyle = "#fcd34d";
       ctx.fillRect(px - 7, py - 17 - bob, 14, 12);
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(px - 7, py - 17 - bob, 14, 12);
 
-      // Cabello / gorra superior
       ctx.fillStyle = isPlayer ? "#14532d" : "#334155";
       ctx.fillRect(px - 7, py - 18 - bob, 14, 4);
 
-      // Ojos según dirección
       ctx.fillStyle = "#0f172a";
-      if (player.facing !== "up" || !isPlayer) {
+      if (!isPlayer || player.facing !== "up") {
         const ox = isPlayer && player.facing === "left" ? -3 : isPlayer && player.facing === "right" ? 1 : -1;
         ctx.fillRect(px - 3 + ox, py - 12 - bob, 2, 3);
         ctx.fillRect(px + 2 + ox, py - 12 - bob, 2, 3);
@@ -1004,16 +1482,19 @@ const nextX = player.x + vx * player.speed * dt;
       ctx.save();
       ctx.translate(-camX, -camY);
 
-      // Fondo exterior del mall
       ctx.fillStyle = "#090d16";
       ctx.fillRect(-100, -100, MAP_WIDTH + 200, MAP_HEIGHT + 200);
 
-      // Piso de baldosas del centro comercial
+      // Piso diferenciado por planta
       for (let r = 0; r < MAP_ROWS; r++) {
         for (let c = 0; c < MAP_COLS; c++) {
           const tx = c * TILE_SIZE;
           const ty = r * TILE_SIZE;
-          ctx.fillStyle = (r + c) % 2 === 0 ? "#172030" : "#131b29";
+          if (currentFloor === 1) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? "#172030" : "#131b29";
+          } else {
+            ctx.fillStyle = (r + c) % 2 === 0 ? "#1b2132" : "#161b29";
+          }
           ctx.fillRect(tx, ty, TILE_SIZE, TILE_SIZE);
           ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
           ctx.lineWidth = 1;
@@ -1021,41 +1502,54 @@ const nextX = player.x + vx * player.speed * dt;
         }
       }
 
-      // Pasillo central con franja dorada
-      ctx.fillStyle = "rgba(212, 175, 55, 0.07)";
-      ctx.fillRect(2 * TILE_SIZE, 7.6 * TILE_SIZE, 21 * TILE_SIZE, 2.8 * TILE_SIZE);
-      ctx.strokeStyle = "rgba(212, 175, 55, 0.25)";
+      // Pasillo central
+      ctx.fillStyle = currentFloor === 1 ? "rgba(212, 175, 55, 0.07)" : "rgba(20, 148, 173, 0.08)";
+      ctx.fillRect(1.8 * TILE_SIZE, 7.5 * TILE_SIZE, 18.8 * TILE_SIZE, 2.8 * TILE_SIZE);
+      ctx.strokeStyle = currentFloor === 1 ? "rgba(212, 175, 55, 0.25)" : "rgba(20, 148, 173, 0.3)";
       ctx.lineWidth = 2;
-      ctx.strokeRect(2 * TILE_SIZE, 7.6 * TILE_SIZE, 21 * TILE_SIZE, 2.8 * TILE_SIZE);
+      ctx.strokeRect(1.8 * TILE_SIZE, 7.5 * TILE_SIZE, 18.8 * TILE_SIZE, 2.8 * TILE_SIZE);
 
-      // Fuente central
-      drawFuente(12.75 * TILE_SIZE, 9.1 * TILE_SIZE);
+      if (currentFloor === 1) {
+        drawFuente(11.4 * TILE_SIZE, 8.9 * TILE_SIZE);
+      } else {
+        // Zona Plazoleta de Comidas en Piso 2
+        ctx.fillStyle = "rgba(212, 175, 55, 0.06)";
+        ctx.fillRect(3.2 * TILE_SIZE, 11.4 * TILE_SIZE, 16.4 * TILE_SIZE, 4.2 * TILE_SIZE);
+        ctx.strokeStyle = "rgba(212, 175, 55, 0.25)";
+        ctx.strokeRect(3.2 * TILE_SIZE, 11.4 * TILE_SIZE, 16.4 * TILE_SIZE, 4.2 * TILE_SIZE);
 
-      // Plantas decorativas
-      for (const p of DECOR_PLANTS) {
-        drawPlanta(p.x * TILE_SIZE, p.y * TILE_SIZE);
+        ctx.fillStyle = "rgba(212, 175, 55, 0.55)";
+        ctx.font = "bold 12px Courier New";
+        ctx.textAlign = "center";
+        ctx.fillText("★ PLAZOLETA DE COMIDAS · PISO 2 ★", 11.4 * TILE_SIZE, 12.0 * TILE_SIZE);
+
+        for (const t of FOOD_TABLES) {
+          drawMesaPlazoleta(t.x * TILE_SIZE, t.y * TILE_SIZE);
+        }
       }
 
-      // Locales comerciales
-      for (const node of localNodes) {
+      // Escalera eléctrica
+      drawEscaleraElectrica();
+
+      // Locales del piso actual
+      const nodes = floorNodes[currentFloor] || [];
+      for (const node of nodes) {
         const x = node.slot.x * TILE_SIZE;
         const y = node.slot.y * TILE_SIZE;
         const w = node.slot.w * TILE_SIZE;
         const h = node.slot.h * TILE_SIZE;
         const accent = node.avatar_color || "#1494AD";
 
-        // Sombra
         ctx.fillStyle = "rgba(0,0,0,0.48)";
         ctx.fillRect(x + 6, y + 8, w, h);
 
-        // Cuerpo de la tienda
         ctx.fillStyle = node.estado === "ALQUILER" ? "#241f11" : node.estado === "REMODELACION" ? "#241a12" : "#1b2434";
         ctx.strokeStyle = node.estado === "ALQUILER" ? "#d4af37" : node.estado === "REMODELACION" ? "#e09f1f" : "#475569";
         ctx.lineWidth = 3;
         ctx.fillRect(x, y, w, h);
         ctx.strokeRect(x, y, w, h);
 
-        // Toldo superior con franjas
+        // Toldo
         const awningH = 18;
         ctx.fillStyle = accent;
         ctx.fillRect(x + 2, y + 2, w - 4, awningH);
@@ -1064,18 +1558,18 @@ const nextX = player.x + vx * player.speed * dt;
           ctx.fillRect(sx, y + 2, 10, awningH);
         }
 
-        // Vitrinas laterales si está activo
+        // Vitrinas iluminadas
         if (node.estado === "ACTIVO") {
           ctx.fillStyle = "rgba(125, 211, 252, 0.16)";
           ctx.strokeStyle = "rgba(125, 211, 252, 0.45)";
           ctx.lineWidth = 1.5;
-          ctx.fillRect(x + 14, y + h - 38, 36, 22);
-          ctx.strokeRect(x + 14, y + h - 38, 36, 22);
-          ctx.fillRect(x + w - 50, y + h - 38, 36, 22);
-          ctx.strokeRect(x + w - 50, y + h - 38, 36, 22);
+          ctx.fillRect(x + 14, y + h - 38, 34, 22);
+          ctx.strokeRect(x + 14, y + h - 38, 34, 22);
+          ctx.fillRect(x + w - 48, y + h - 38, 34, 22);
+          ctx.strokeRect(x + w - 48, y + h - 38, 34, 22);
         }
 
-        // Puerta central
+        // Puerta
         const doorW = 30;
         const doorH = 30;
         const dx = x + w / 2 - doorW / 2;
@@ -1096,17 +1590,16 @@ const nextX = player.x + vx * player.speed * dt;
           }
         }
 
-        // Letrero del local
+        // Letrero
         const label = node.estado === "ALQUILER" ? "SE ALQUILA" : (node.nombre || node.id);
         ctx.font = "bold 11px Courier New";
         ctx.textAlign = "center";
         ctx.fillStyle = node.estado === "ALQUILER" ? "#fde047" : "#f8fafc";
-        ctx.fillText(label.slice(0, 24), x + w / 2, y + 36);
+        ctx.fillText(label.slice(0, 23), x + w / 2, y + 36);
 
         // NPC en la puerta
         drawPersonaje(node.doorX, node.doorY - 6, false, accent, 0);
 
-        // Indicador interactivo al acercarse
         if (nearbyLocal && nearbyLocal.id === node.id && !activeLocal) {
           const floatY = Math.sin(animClock * 6) * 2.5;
           ctx.fillStyle = "#141821";
@@ -1116,7 +1609,7 @@ const nextX = player.x + vx * player.speed * dt;
           ctx.strokeRect(node.doorX - 46, node.doorY - 46 + floatY, 92, 20);
           ctx.fillStyle = "#fde047";
           ctx.font = "bold 10px Courier New";
-          ctx.fillText("[A / ESPACIO]", node.doorX, node.doorY - 33 + floatY);
+          ctx.fillText("[A / ENTRAR]", node.doorX, node.doorY - 33 + floatY);
         }
       }
 
@@ -1135,6 +1628,27 @@ const nextX = player.x + vx * player.speed * dt;
       requestAnimationFrame(loop);
     }
 
+    function ejecutarAccionContextual() {
+      const storeOpen = document.getElementById("storeModal").classList.contains("active");
+      if (storeOpen) {
+        cerrarVitrina();
+        return;
+      }
+      if (activeLocal) {
+        const target = activeLocal;
+        cerrarDialogo();
+        abrirVitrinaLocal(target);
+        return;
+      }
+      if (nearbyLocal) {
+        abrirDialogoLocal(nearbyLocal);
+        return;
+      }
+      if (nearEscalator) {
+        cambiarPiso(currentFloor === 1 ? 2 : 1);
+      }
+    }
+
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") keys.up = true;
       if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.down = true;
@@ -1142,15 +1656,12 @@ const nextX = player.x + vx * player.speed * dt;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
 
       if (e.key === " " || e.key === "Enter") {
-        if (activeLocal) {
-          e.preventDefault();
-          cerrarDialogo();
-        } else if (nearbyLocal) {
-          e.preventDefault();
-          abrirDialogoLocal(nearbyLocal);
-        }
-      } else if (e.key === "Escape" && activeLocal) {
+        e.preventDefault();
+        ejecutarAccionContextual();
+      } else if (e.key === "Escape") {
         cerrarDialogo();
+        cerrarVitrina();
+        document.getElementById("dirModal").classList.remove("active");
       }
     });
 
@@ -1162,13 +1673,32 @@ const nextX = player.x + vx * player.speed * dt;
     });
 
     canvas.addEventListener("pointerdown", (e) => {
-      if (activeLocal) return;
+      const storeOpen = document.getElementById("storeModal").classList.contains("active");
+      if (activeLocal || storeOpen) return;
+
       const rect = canvas.getBoundingClientRect();
       const { camX, camY } = calcularCamara();
       const worldX = (e.clientX - rect.left) + camX;
       const worldY = (e.clientY - rect.top) + camY;
 
-      for (const node of localNodes) {
+      // Clic en escalera eléctrica
+      const ex = ESCALATOR_ZONE.x * TILE_SIZE;
+      const ey = ESCALATOR_ZONE.y * TILE_SIZE;
+      const ew = ESCALATOR_ZONE.w * TILE_SIZE;
+      const eh = ESCALATOR_ZONE.h * TILE_SIZE;
+      if (worldX >= ex && worldX <= ex + ew && worldY >= ey && worldY <= ey + eh) {
+        if (nearEscalator) {
+          cambiarPiso(currentFloor === 1 ? 2 : 1);
+        } else {
+          player.targetX = (ESCALATOR_ZONE.x - 0.5) * TILE_SIZE;
+          player.targetY = (ESCALATOR_ZONE.y + ESCALATOR_ZONE.h / 2) * TILE_SIZE;
+        }
+        return;
+      }
+
+      // Clic en algún local del piso actual
+      const nodes = floorNodes[currentFloor] || [];
+      for (const node of nodes) {
         const x = node.slot.x * TILE_SIZE;
         const y = node.slot.y * TILE_SIZE;
         const w = node.slot.w * TILE_SIZE;
@@ -1209,11 +1739,11 @@ const nextX = player.x + vx * player.speed * dt;
 
     document.getElementById("btnTouchA").addEventListener("pointerdown", (ev) => {
       ev.preventDefault();
-      if (activeLocal) {
-        cerrarDialogo();
-      } else if (nearbyLocal) {
-        abrirDialogoLocal(nearbyLocal);
-      }
+      ejecutarAccionContextual();
+    });
+
+    document.getElementById("btnSwitchFloor").addEventListener("click", () => {
+      cambiarPiso(currentFloor === 1 ? 2 : 1);
     });
 
     document.getElementById("btnSync").addEventListener("click", () => cargarDatos(true));
@@ -1221,9 +1751,10 @@ const nextX = player.x + vx * player.speed * dt;
       renderDirectorio();
       document.getElementById("dirModal").classList.add("active");
     });
-    document.getElementById("btnCloseModal").addEventListener("click", () => {
+    document.getElementById("btnCloseDirModal").addEventListener("click", () => {
       document.getElementById("dirModal").classList.remove("active");
     });
+    document.getElementById("btnCloseStoreModal").addEventListener("click", cerrarVitrina);
 
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
