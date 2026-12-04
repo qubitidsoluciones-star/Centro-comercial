@@ -1,1765 +1,431 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pixel Plaza RPG - Centro Comercial Virtual</title>
-  <style>
-    :root {
-      --bg-dark: #0b0f17;
-      --panel-bg: #141821;
-      --panel-border: #2c3548;
-      --gold: #d4af37;
-      --cyan: #1494ad;
-      --emerald: #1a801c;
-      --amber: #e09f1f;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-    }
-
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-dark);
-      color: var(--text-main);
-      font-family: "Courier New", Courier, monospace;
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .topbar {
-      height: 54px;
-      background: var(--panel-bg);
-      border-bottom: 2px solid var(--panel-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-      gap: 8px;
-      z-index: 20;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: bold;
-      font-size: 13px;
-      color: var(--gold);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      background: #22c55e;
-      border: 2px solid #bbf7d0;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
-      flex-shrink: 0;
-    }
-
-    .hud-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .floor-pill {
-      font-size: 11px;
-      font-weight: bold;
-      padding: 3px 8px;
-      border-radius: 4px;
-      background: rgba(212, 175, 55, 0.16);
-      border: 1px solid var(--gold);
-      color: #fde047;
-      white-space: nowrap;
-    }
-
-    .status-pill {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 4px;
-      background: rgba(20, 148, 173, 0.16);
-      border: 1px solid rgba(20, 148, 173, 0.45);
-      color: #7dd3fc;
-      white-space: nowrap;
-    }
-
-    @media (max-width: 640px) {
-      .status-pill {
-        display: none;
-      }
-    }
-
-    .topbar-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn {
-      background: #1d2433;
-      color: var(--text-main);
-      border: 2px solid #3a4660;
-      padding: 5px 10px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: bold;
-      cursor: pointer;
-      border-radius: 4px;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .btn:hover {
-      border-color: var(--gold);
-      background: #252e42;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-gold {
-      background: rgba(212, 175, 55, 0.18);
-      border-color: var(--gold);
-      color: #fde047;
-    }
-
-    .btn-gold:hover {
-      background: rgba(212, 175, 55, 0.3);
-    }
-
-    .btn-cyan {
-      background: rgba(20, 148, 173, 0.22);
-      border-color: var(--cyan);
-      color: #7dd3fc;
-    }
-
-    .btn-cyan:hover {
-      background: rgba(20, 148, 173, 0.36);
-    }
-
-    .btn-wa {
-      background: rgba(26, 128, 28, 0.28);
-      border-color: #22c55e;
-      color: #bbf7d0;
-    }
-
-    .btn-wa:hover {
-      background: rgba(26, 128, 28, 0.44);
-    }
-
-    .game-wrap {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
-      background: #090c12;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
-      cursor: pointer;
-    }
-
-    .hud-hint {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(20, 24, 33, 0.92);
-      border: 2px solid var(--panel-border);
-      padding: 6px 10px;
-      border-radius: 4px;
-      font-size: 11px;
-      color: var(--text-muted);
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    .hud-hint strong {
-      color: var(--gold);
-    }
-
-    /* Cuadro de diálogo RPG inferior */
-    .dialogue-box {
-      position: absolute;
-      left: 50%;
-      bottom: 16px;
-      transform: translateX(-50%);
-      width: min(760px, calc(100% - 24px));
-      background: var(--panel-bg);
-      border: 3px solid var(--gold);
-      box-shadow: 0 0 0 3px #090c12, 0 12px 30px rgba(0, 0, 0, 0.85);
-      border-radius: 6px;
-      padding: 14px;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 30;
-    }
-
-    .dialogue-box.active {
-      display: flex;
-    }
-
-    .dialogue-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border-bottom: 1px solid var(--panel-border);
-      padding-bottom: 8px;
-    }
-
-    .dialogue-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .npc-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 4px;
-      border: 2px solid #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      font-size: 13px;
-      color: #090c12;
-      flex-shrink: 0;
-    }
-
-    .local-name {
-      font-size: 15px;
-      font-weight: bold;
-      color: var(--gold);
-    }
-
-    .local-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .estado-tag {
-      font-size: 10px;
-      font-weight: bold;
-      padding: 3px 7px;
-      border-radius: 3px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .estado-ACTIVO {
-      background: rgba(26, 128, 28, 0.25);
-      color: #86efac;
-      border: 1px solid #22c55e;
-    }
-
-    .estado-ALQUILER {
-      background: rgba(212, 175, 55, 0.22);
-      color: #fde047;
-      border: 1px solid var(--gold);
-    }
-
-    .estado-REMODELACION {
-      background: rgba(224, 159, 31, 0.22);
-      color: #fdba74;
-      border: 1px solid var(--amber);
-    }
-
-    .dialogue-body {
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--text-main);
-      min-height: 40px;
-    }
-
-    .dialogue-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-
-    /* Modales (Vitrina del Local y Directorio) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 13, 0.86);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.active {
-      display: flex;
-    }
-
-    .modal-card {
-      width: min(680px, 100%);
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--panel-bg);
-      border: 2px solid var(--gold);
-      border-radius: 6px;
-      padding: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--panel-border);
-      padding-bottom: 10px;
-      gap: 8px;
-    }
-
-    .modal-head h3 {
-      margin: 0;
-      font-size: 15px;
-      color: var(--gold);
-    }
-
-    /* Vitrina interna del local */
-    .store-banner {
-      border-radius: 4px;
-      padding: 14px;
-      border: 1px solid var(--panel-border);
-      background: linear-gradient(135deg, #101622 0%, #1a2333 100%);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .store-banner-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .store-title {
-      font-size: 18px;
-      font-weight: bold;
-      color: #ffffff;
-    }
-
-    .store-cat {
-      font-size: 11px;
-      color: #7dd3fc;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-    }
-
-    .store-desc {
-      font-size: 13px;
-      color: #cbd5e1;
-      line-height: 1.45;
-      margin: 4px 0 0 0;
-    }
-
-    .promo-box {
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px dashed var(--gold);
-      border-radius: 4px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .promo-box-label {
-      font-size: 10px;
-      font-weight: bold;
-      color: var(--gold);
-      text-transform: uppercase;
-    }
-
-    .promo-box-text {
-      font-size: 13px;
-      color: #fef08a;
-      font-weight: bold;
-    }
-
-    .highlights-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 8px;
-    }
-
-    .highlight-card {
-      background: #0e131d;
-      border: 1px solid var(--panel-border);
-      border-radius: 4px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .highlight-card strong {
-      font-size: 12px;
-      color: var(--gold);
-    }
-
-    .highlight-card span {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .store-footer-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: flex-end;
-      border-top: 1px solid var(--panel-border);
-      padding-top: 10px;
-    }
-
-    /* Directorio */
-    .dir-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 10px;
-    }
-
-    .dir-item {
-      background: #0d121b;
-      border: 1px solid var(--panel-border);
-      border-radius: 4px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .dir-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-weight: bold;
-      font-size: 12px;
-    }
-
-    .dir-item p {
-      margin: 0;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    /* Transición de piso */
-    .floor-flash {
-      position: absolute;
-      inset: 0;
-      background: #05080f;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: bold;
-      color: var(--gold);
-      letter-spacing: 1px;
-    }
-
-    .floor-flash.active {
-      opacity: 0.95;
-    }
-
-    /* Controles táctiles */
-    .touch-controls {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      display: none;
-      z-index: 25;
-    }
-
-    @media (max-width: 768px) {
-      .touch-controls {
-        display: block;
-      }
-      .hud-hint {
-        display: none;
-      }
-    }
-
-    .dpad {
-      position: absolute;
-      left: 14px;
-      bottom: 14px;
-      width: 114px;
-      height: 114px;
-      pointer-events: auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      gap: 4px;
-    }
-
-    .dpad-btn {
-      background: rgba(20, 24, 33, 0.88);
-      border: 2px solid #475569;
-      color: #f8fafc;
-      font-weight: bold;
-      font-size: 13px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .dpad-btn:active,
-    .dpad-btn.pressed {
-      background: rgba(212, 175, 55, 0.35);
-      border-color: var(--gold);
-    }
-
-    .action-pad {
-      position: absolute;
-      right: 16px;
-      bottom: 24px;
-      pointer-events: auto;
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-a {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: rgba(212, 175, 55, 0.25);
-      border: 2px solid var(--gold);
-      color: #fde047;
-      font-weight: bold;
-      font-size: 15px;
-    }
-
-    .btn-a:active {
-      background: rgba(212, 175, 55, 0.45);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pixel Plaza RPG</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f111a;--gold:#f5b942;--line:#e2e8f0}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:#f8fafc;font-family:"VT323",monospace;font-size:20px;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.px{font-family:"Press Start 2P",monospace}
+canvas{image-rendering:pixelated;display:block}
+header{background:#131624;border-bottom:2px solid rgba(245,185,66,.6);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{margin:0;font-size:11px;color:var(--gold)}
+#zone{font-size:17px;color:#cbd5e1}
+.hb{display:flex;gap:6px}
+.b{font-family:inherit;font-size:18px;background:#1e293b;color:#f8fafc;border:2px solid #475569;border-radius:8px;padding:4px 10px;cursor:pointer;text-decoration:none;display:inline-block}
+.b:hover{border-color:var(--gold)}
+.b.g{background:#b87d14;border-color:var(--gold);color:#fff}
+.b.w{background:#047857;border-color:#34d399}
+main{position:relative;flex:1;background:#090b10;overflow:hidden}
+#cv{width:100%;height:100%}
+.box{background:linear-gradient(180deg,#1b2845,#10172a);border:4px solid var(--line);box-shadow:inset 0 0 0 3px #3b82f6,0 8px 25px rgba(0,0,0,.75);border-radius:10px}
+.hide{display:none!important}
+#float{position:absolute;top:12px;right:12px;padding:10px 14px;color:#fcd34d;font-size:10px;cursor:pointer;z-index:10}
+#hint{position:absolute;top:10px;left:10px;font-size:16px;color:#cbd5e1;background:rgba(2,6,23,.8);border:1px solid #334155;border-radius:8px;padding:4px 10px;pointer-events:none}
+#dlg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:95%;max-width:680px;padding:12px;z-index:20;display:flex;gap:12px}
+#por{width:72px;height:72px;border:2px solid var(--gold);border-radius:8px;background:#0f172a;flex-shrink:0}
+#dlg .t{flex:1;min-width:0}
+#spk{font-size:10px;color:var(--gold);margin-bottom:6px}
+#txt{font-size:24px;line-height:1.15;min-height:56px}
+#ch{margin-top:6px;border-top:1px solid rgba(59,130,246,.4);padding-top:6px;display:flex;flex-wrap:wrap;gap:6px 20px}
+.c{font-family:inherit;font-size:24px;background:none;border:1px solid transparent;border-radius:6px;color:#cbd5e1;padding:0 8px;cursor:pointer}
+.c.on{color:#fcd34d;background:rgba(30,58,138,.5);border-color:rgba(251,191,36,.6)}
+#cont{text-align:right;font-size:9px;color:var(--gold);margin-top:4px}
+#warp{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
+#warp.on{animation:wf .5s ease-out}
+@keyframes wf{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+footer{background:#131624;border-top:2px solid #1e293b;padding:8px 16px;display:none;justify-content:space-between;align-items:center}
+@media(max-width:900px){footer{display:flex}#hint{display:none}}
+.dp{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px);gap:2px}
+.dp button{background:#2d3348;border:2px solid #475569;border-radius:6px;color:#e2e8f0;font-size:14px}
+.dp button.on{background:#3b82f6}
+.ab{width:52px;height:52px;border-radius:50%;border:3px solid #fca5a5;background:#dc2626;color:#fff;font-family:"Press Start 2P";font-size:13px;margin-left:8px}
+.ab.y{background:#eab308;border-color:#fde047;color:#111;width:44px;height:44px}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:40;display:flex;align-items:center;justify-content:center;padding:10px}
+.card{background:#0f172a;border:2px solid var(--gold);border-radius:12px;width:100%;max-width:680px;max-height:92dvh;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #1e293b;padding-bottom:8px}
+.bar b{font-size:10px;color:var(--gold)}
+.ban{border-radius:10px;padding:16px;border:1px solid rgba(255,255,255,.15)}
+.ban h2{font-size:14px;margin:6px 0}
+.ban p{margin:0;font-size:21px;color:rgba(255,255,255,.9)}
+.tag{display:inline-block;font-size:16px;padding:0 8px;border-radius:99px;background:rgba(0,0,0,.4)}
+.promo{border:1px dashed var(--gold);background:rgba(245,185,66,.12);border-radius:8px;padding:8px 12px;color:#fef08a;font-size:22px}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.hc{background:#020617;border:1px solid #1e293b;border-radius:8px;padding:10px}
+.hc b{color:var(--gold);font-size:21px;display:block}
+.hc span{color:#94a3b8;font-size:18px}
+.act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.url{flex:1;background:#020617;border:1px solid #334155;border-radius:8px;padding:2px 10px;color:#34d399;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr{background:#020617;border:1px solid #334155;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.dr b{font-size:9px;color:#fcd34d}
+.dr span{font-size:18px;color:#94a3b8}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-dot" id="connDot"></span>
-      <span id="mallTitle">Pixel Plaza RPG</span>
-    </div>
-    <div class="hud-badges">
-      <span class="floor-pill" id="floorBadge">PISO 1 · GALERÍA</span>
-      <span class="status-pill" id="syncStatus">Conectando...</span>
-    </div>
-    <div class="topbar-actions">
-      <button class="btn btn-cyan" id="btnSwitchFloor">SUBIR PISO 2</button>
-      <button class="btn btn-gold" id="btnDirectorio">DIRECTORIO</button>
-      <button class="btn" id="btnSync">SYNC</button>
-    </div>
-  </header>
-
-  <main class="game-wrap">
-    <div class="hud-hint">
-      Mover: <strong>WASD / Flechas / Clic</strong> · Entrar / Escaleras: <strong>Espacio / Enter</strong>
-    </div>
-
-    <div class="floor-flash" id="floorFlash">SUBIENDO AL PISO 2...</div>
-
-    <canvas id="gameCanvas"></canvas>
-
-    <div class="touch-controls" id="touchControls">
-      <div class="dpad">
-        <div></div>
-        <button class="dpad-btn" data-dir="up">▲</button>
-        <div></div>
-        <button class="dpad-btn" data-dir="left">◀</button>
-        <div></div>
-        <button class="dpad-btn" data-dir="right">▶</button>
-        <div></div>
-        <button class="dpad-btn" data-dir="down">▼</button>
-        <div></div>
-      </div>
-      <div class="action-pad">
-        <button class="btn-a" id="btnTouchA">A</button>
-      </div>
-    </div>
-
-    <!-- Cuadro de diálogo RPG al acercarse a un local -->
-    <section class="dialogue-box" id="dialogueBox" aria-live="polite">
-      <div class="dialogue-header">
-        <div class="dialogue-title-group">
-          <div class="npc-badge" id="dlgBadge">L1</div>
-          <div>
-            <div class="local-name" id="dlgNombre">Local</div>
-            <div class="local-meta" id="dlgCategoria">Categoría</div>
-          </div>
-        </div>
-        <span class="estado-tag estado-ACTIVO" id="dlgEstado">ACTIVO</span>
-      </div>
-
-      <div class="dialogue-body" id="dlgTexto"></div>
-      <div class="dialogue-actions" id="dlgActions"></div>
-    </section>
-  </main>
-
-  <!-- Modal Vitrina Interna del Local (Promos, Destacados, Link y WhatsApp) -->
-  <div class="modal-backdrop" id="storeModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="storeModalHeader">VITRINA DEL LOCAL</h3>
-        <button class="btn" id="btnCloseStoreModal">SALIR DEL LOCAL</button>
-      </div>
-
-      <div class="store-banner" id="storeBanner">
-        <div class="store-banner-top">
-          <div>
-            <div class="store-cat" id="storeCat">Categoría</div>
-            <div class="store-title" id="storeName">Nombre del Local</div>
-          </div>
-          <span class="estado-tag estado-ACTIVO" id="storeEstado">ACTIVO</span>
-        </div>
-        <p class="store-desc" id="storeDesc"></p>
-      </div>
-
-      <div class="promo-box" id="storePromoBox">
-        <span class="promo-box-label">★ Promoción / Destacado del Día</span>
-        <span class="promo-box-text" id="storePromoText"></span>
-      </div>
-
-      <div class="highlights-grid" id="storeHighlights"></div>
-
-      <div class="store-footer-actions" id="storeFooterActions"></div>
+<header>
+  <div><h1 class="px" id="mall">PIXEL PLAZA</h1><div id="zone">📍 Plazoleta Central</div></div>
+  <div class="hb">
+    <button class="b" id="bAudio">🔇</button>
+    <button class="b g" id="bMap">🗺️ MAPA [M]</button>
+    <button class="b" id="bSync">⟳ <span id="sync">...</span></button>
+  </div>
+</header>
+<main>
+  <canvas id="cv"></canvas>
+  <div id="warp"></div>
+  <div id="hint">WASD/Flechas: caminar · Espacio/Enter: entrar o hablar · M: mapa</div>
+  <button id="float" class="box px hide"></button>
+  <div id="dlg" class="box hide">
+    <canvas id="por" width="32" height="32"></canvas>
+    <div class="t">
+      <div id="spk" class="px"></div>
+      <div id="txt"></div>
+      <div id="ch" class="hide"></div>
+      <div id="cont" class="px hide">▼ CONTINUAR</div>
     </div>
   </div>
-
-  <!-- Modal Directorio General (Piso 1 y Piso 2) -->
-  <div class="modal-backdrop" id="dirModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>DIRECTORIO GENERAL (PISO 1 Y PISO 2)</h3>
-        <button class="btn" id="btnCloseDirModal">CERRAR</button>
-      </div>
-      <div class="dir-grid" id="dirGrid"></div>
-    </div>
+</main>
+<footer>
+  <div class="dp">
+    <i></i><button data-d="up">▲</button><i></i>
+    <button data-d="left">◀</button><i></i><button data-d="right">▶</button>
+    <i></i><button data-d="down">▼</button><i></i>
   </div>
-
-  <script>
-    // =========================================================================
-    // URL DE GOOGLE APPS SCRIPT CONECTADA A TU HOJA
-    // =========================================================================
-    const GS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyXmTyKkEtfUTyy4VZwMITYRXcdUpVdmN2Q9m1N3xt07OEO_7WaPf2q6V0WZwrR1kQH/exec";
-    const CACHE_KEY = "cc_rpg_2pisos_cache_v1";
-    const CACHE_MS = 5 * 60 * 1000;
-
-    const FALLBACK_DATA = {
-      config: {
-        nombre_mall: "Pixel Plaza RPG",
-        whatsapp_admin: "573000000000",
-        mensaje_alquiler: "Hola, vi un local disponible en el Centro Comercial Virtual y quiero información para promocionar mi marca."
-      },
-      locales: [
-        {
-          id: "local_01",
-          estado: "ACTIVO",
-          nombre: "TechStore Centro",
-          categoria: "Tecnología · Piso 1",
-          descripcion: "Accesorios gamer, periféricos, consolas retro y soporte técnico especializado.",
-          url: "https://ejemplo.com/techstore",
-          whatsapp: "573001112233",
-          avatar_color: "#1494AD",
-          promo: "10% de descuento mencionando Pixel Plaza RPG"
-        },
-        {
-          id: "local_02",
-          estado: "ALQUILER",
-          nombre: "Local Disponible #02",
-          categoria: "Disponible · Piso 1",
-          descripcion: "Espacio estratégico frente al pasillo principal para tu marca, catálogo web o tienda online.",
-          url: "",
-          whatsapp: "",
-          avatar_color: "#d4af37",
-          promo: "Tarifa especial de lanzamiento primer mes"
-        },
-        {
-          id: "local_03",
-          estado: "REMODELACION",
-          nombre: "Librería & Cómics Arcana",
-          categoria: "Cultura · Piso 1",
-          descripcion: "Estamos preparando nuestra vitrina interactiva con novelas gráficas, manga y libros de colección.",
-          url: "https://ejemplo.com/arcana",
-          whatsapp: "573004445566",
-          avatar_color: "#1A801C",
-          promo: "Preventa exclusiva en nuestra apertura"
-        },
-        {
-          id: "local_04",
-          estado: "ACTIVO",
-          nombre: "Moda & Estilo Urbano",
-          categoria: "Ropa y Accesorios · Piso 1",
-          descripcion: "Colección de temporada, calzado urbano y catálogo directo con envíos a todo el país.",
-          url: "https://ejemplo.com/moda",
-          whatsapp: "573007778899",
-          avatar_color: "#d4af37",
-          promo: "Envío gratis en compras superiores a $120.000"
-        },
-        {
-          id: "local_05",
-          estado: "ALQUILER",
-          nombre: "Local Disponible #05",
-          categoria: "Disponible · Piso 1",
-          descripcion: "Conecta tu página web o WhatsApp Business con los visitantes que exploran el centro comercial.",
-          url: "",
-          whatsapp: "",
-          avatar_color: "#1494AD",
-          promo: "Incluye avatar personalizado y vitrina de promos"
-        },
-        {
-          id: "local_06",
-          estado: "ACTIVO",
-          nombre: "Burger & Fries 16-Bit",
-          categoria: "Plazoleta de Comidas · Piso 2",
-          descripcion: "Hamburguesas artesanales, papas crujientes y malteadas en la plazoleta del segundo piso.",
-          url: "https://ejemplo.com/burger16",
-          whatsapp: "573008889900",
-          avatar_color: "#e09f1f",
-          promo: "Combo Doble + Bebida con 15% OFF hoy"
-        },
-        {
-          id: "local_07",
-          estado: "ACTIVO",
-          nombre: "Café & Repostería Altura",
-          categoria: "Plazoleta de Comidas · Piso 2",
-          descripcion: "Café de origen, postres caseros y desayunos tradicionales frente al mirador.",
-          url: "https://ejemplo.com/cafealtura",
-          whatsapp: "573002223344",
-          avatar_color: "#1A801C",
-          promo: "2x1 en capuchino y torta de almojábana en la tarde"
-        },
-        {
-          id: "local_08",
-          estado: "ALQUILER",
-          nombre: "Local Plazoleta #08",
-          categoria: "Plazoleta de Comidas · Piso 2",
-          descripcion: "Local disponible en zona gastronómica de alto flujo. Ideal para comidas rápidas, jugos o postres.",
-          url: "",
-          whatsapp: "",
-          avatar_color: "#d4af37",
-          promo: "Espacio listo para publicar tu menú digital"
-        }
-      ]
-    };
-
-    // Distribución de locales por piso
-    // Piso 1: 5 locales (3 arriba, 2 abajo) + Escalera eléctrica a la derecha
-    // Piso 2: 3 locales en plazoleta arriba + Zona de mesas abajo + Escalera eléctrica a la derecha
-    const FLOOR_SLOTS = {
-      1: [
-        { x: 3.2,  y: 2.8,  w: 4.4, h: 3.1 },
-        { x: 9.2,  y: 2.8,  w: 4.4, h: 3.1 },
-        { x: 15.2, y: 2.8,  w: 4.4, h: 3.1 },
-        { x: 5.0,  y: 12.2, w: 4.4, h: 3.1 },
-        { x: 13.0, y: 12.2, w: 4.4, h: 3.1 }
-      ],
-      2: [
-        { x: 3.2,  y: 2.8,  w: 4.4, h: 3.1 },
-        { x: 9.2,  y: 2.8,  w: 4.4, h: 3.1 },
-        { x: 15.2, y: 2.8,  w: 4.4, h: 3.1 }
-      ]
-    };
-
-    // Escalera eléctrica ubicada en ambos pisos
-    const ESCALATOR_ZONE = {
-      x: 21.0,
-      y: 7.4,
-      w: 2.2,
-      h: 3.4
-    };
-
-    // Mesas de la plazoleta de comidas en Piso 2
-    const FOOD_TABLES = [
-      { x: 5.5,  y: 13.2 },
-      { x: 9.5,  y: 13.2 },
-      { x: 13.5, y: 13.2 },
-      { x: 17.5, y: 13.2 }
-    ];
-
-    const TILE_SIZE = 48;
-    const MAP_COLS = 25;
-    const MAP_ROWS = 18;
-    const MAP_WIDTH = MAP_COLS * TILE_SIZE;
-    const MAP_HEIGHT = MAP_ROWS * TILE_SIZE;
-
-    let mallConfig = { ...FALLBACK_DATA.config };
-    let localesList = [...FALLBACK_DATA.locales];
-    let currentFloor = 1;
-    let floorNodes = { 1: [], 2: [] };
-
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
-
-    // Aparición segura debajo de la fuente central en Piso 1
-    const player = {
-      x: 11.4 * TILE_SIZE,
-      y: 10.7 * TILE_SIZE,
-      speed: 210,
-      targetX: null,
-      targetY: null,
-      facing: "down",
-      walkFrame: 0
-    };
-
-    const keys = { up: false, down: false, left: false, right: false };
-    let activeLocal = null;
-    let nearbyLocal = null;
-    let nearEscalator = false;
-    let typewriterTimer = null;
-    let animClock = 0;
-
-    function normalizarEstado(rawEstado) {
-      const s = String(rawEstado || "ACTIVO").trim().toUpperCase();
-      if (s === "ALQUILER" || s === "DISPONIBLE") return "ALQUILER";
-      if (s === "REMODELACION" || s === "REMODELACIÓN" || s === "OBRA") return "REMODELACION";
-      return "ACTIVO";
-    }
-
-    function construirNodosPorPiso() {
-      // Combinar locales de Sheets con los del Piso 2 si en Sheets hay 5 o menos
-      let todos = [...localesList];
-      if (todos.length <= 5) {
-        const extraPiso2 = FALLBACK_DATA.locales.slice(5);
-        todos = [...todos, ...extraPiso2];
-      }
-
-      const p1Raw = todos.slice(0, FLOOR_SLOTS[1].length);
-      const p2Raw = todos.slice(FLOOR_SLOTS[1].length, FLOOR_SLOTS[1].length + FLOOR_SLOTS[2].length);
-
-      floorNodes[1] = p1Raw.map((loc, idx) => {
-        const slot = FLOOR_SLOTS[1][idx];
-        return {
-          ...loc,
-          piso: 1,
-          estado: normalizarEstado(loc.estado),
-          slot,
-          doorX: (slot.x + slot.w / 2) * TILE_SIZE,
-          doorY: (slot.y + slot.h) * TILE_SIZE + 16
-        };
-      });
-
-      floorNodes[2] = p2Raw.map((loc, idx) => {
-        const slot = FLOOR_SLOTS[2][idx];
-        return {
-          ...loc,
-          piso: 2,
-          estado: normalizarEstado(loc.estado),
-          slot,
-          doorX: (slot.x + slot.w / 2) * TILE_SIZE,
-          doorY: (slot.y + slot.h) * TILE_SIZE + 16
-        };
-      });
-    }
-
-    function construirEnlaceWhatsApp(local) {
-      const adminNum = String(mallConfig.whatsapp_admin || "").replace(/\D/g, "");
-      const localNum = String(local.whatsapp || "").replace(/\D/g, "");
-
-      if (local.estado === "ALQUILER") {
-        const msg = `${mallConfig.mensaje_alquiler || "Hola, me interesa el local disponible."} (${local.nombre || local.id} - Piso ${local.piso || 1})`;
-        return adminNum ? `https://wa.me/${adminNum}?text=${encodeURIComponent(msg)}` : "#";
-      }
-
-      const targetNum = localNum || adminNum;
-      const msg = `Hola, vengo desde ${mallConfig.nombre_mall || "Pixel Plaza RPG"} y me gustaría saber más sobre ${local.nombre || "su local"}.`;
-      return targetNum ? `https://wa.me/${targetNum}?text=${encodeURIComponent(msg)}` : "#";
-    }
-
-    async function cargarDatos(forzar = false) {
-      const statusEl = document.getElementById("syncStatus");
-      const dotEl = document.getElementById("connDot");
-
-      if (!forzar) {
-        try {
-          const cachedRaw = localStorage.getItem(CACHE_KEY);
-          if (cachedRaw) {
-            const parsed = JSON.parse(cachedRaw);
-            if (Date.now() - parsed.ts < CACHE_MS && Array.isArray(parsed.locales)) {
-              aplicarDatos(parsed.config, parsed.locales, "Caché activo");
-              return;
-            }
-          }
-        } catch (_) {}
-      }
-
-      statusEl.textContent = "Sincronizando...";
-      try {
-        const res = await fetch(GS_WEB_APP_URL, { method: "GET" });
-        const json = await res.json();
-        if (json && json.status === "ok" && Array.isArray(json.locales) && json.locales.length > 0) {
-          const cfg = { ...FALLBACK_DATA.config, ...(json.config || {}) };
-          localStorage.setItem(CACHE_KEY, JSON.stringify({
-            ts: Date.now(),
-            config: cfg,
-            locales: json.locales
-          }));
-          aplicarDatos(cfg, json.locales, "En línea (Sheets)");
-          dotEl.style.background = "#22c55e";
-          return;
-        }
-      } catch (err) {
-        console.warn("Error leyendo Google Sheets, usando respaldo:", err);
-      }
-
-      aplicarDatos(FALLBACK_DATA.config, FALLBACK_DATA.locales, "Modo respaldo");
-      dotEl.style.background = "#e09f1f";
-    }
-
-    function aplicarDatos(cfg, locs, etiquetaEstado) {
-      mallConfig = cfg;
-      localesList = locs;
-      document.getElementById("mallTitle").textContent = mallConfig.nombre_mall || "Pixel Plaza RPG";
-      document.title = mallConfig.nombre_mall || "Pixel Plaza RPG";
-      construirNodosPorPiso();
-      const totalVisibles = floorNodes[1].length + floorNodes[2].length;
-      document.getElementById("syncStatus").textContent = `${etiquetaEstado} · ${totalVisibles} locales`;
-      renderDirectorio();
-    }
-
-    function cambiarPiso(nuevoPiso, posX = null, posY = null) {
-      if (nuevoPiso === currentFloor) return;
-      cerrarDialogo();
-      cerrarVitrina();
-
-      const flash = document.getElementById("floorFlash");
-      flash.textContent = nuevoPiso === 2
-        ? "SUBIENDO POR ESCALERA ELÉCTRICA AL PISO 2..."
-        : "BAJANDO POR ESCALERA ELÉCTRICA AL PISO 1...";
-      flash.classList.add("active");
-
-      setTimeout(() => {
-        currentFloor = nuevoPiso;
-        player.targetX = null;
-        player.targetY = null;
-
-        if (posX !== null && posY !== null) {
-          player.x = posX;
-          player.y = posY;
-        } else {
-          // Dejar al jugador frente a la escalera eléctrica del nuevo piso
-          player.x = (ESCALATOR_ZONE.x - 0.8) * TILE_SIZE;
-          player.y = (ESCALATOR_ZONE.y + ESCALATOR_ZONE.h / 2) * TILE_SIZE;
-        }
-
-        document.getElementById("floorBadge").textContent = currentFloor === 1
-          ? "PISO 1 · GALERÍA"
-          : "PISO 2 · PLAZOLETA";
-        document.getElementById("btnSwitchFloor").textContent = currentFloor === 1
-          ? "SUBIR PISO 2"
-          : "BAJAR PISO 1";
-
-        flash.classList.remove("active");
-      }, 240);
-    }
-
-    // 1) Diálogo rápido estilo RPG en la puerta
-    function abrirDialogoLocal(local) {
-      activeLocal = local;
-      player.targetX = null;
-      player.targetY = null;
-
-      const box = document.getElementById("dialogueBox");
-      const badge = document.getElementById("dlgBadge");
-      const nombreEl = document.getElementById("dlgNombre");
-      const catEl = document.getElementById("dlgCategoria");
-      const estEl = document.getElementById("dlgEstado");
-      const textoEl = document.getElementById("dlgTexto");
-      const actionsEl = document.getElementById("dlgActions");
-
-      const colorAvatar = local.avatar_color || (local.estado === "ALQUILER" ? "#d4af37" : "#1494AD");
-      badge.style.background = colorAvatar;
-      badge.textContent = (local.nombre || "LC").slice(0, 2).toUpperCase();
-
-      nombreEl.textContent = local.nombre || local.id;
-      catEl.textContent = `${local.categoria || "Comercio"} · Piso ${local.piso || currentFloor}`;
-
-      estEl.textContent = local.estado;
-      estEl.className = `estado-tag estado-${local.estado}`;
-
-      let saludo = "";
-      if (local.estado === "ALQUILER") {
-        saludo = `¡Hola! Este local en el Piso ${local.piso || currentFloor} está disponible para tu marca. Entra para ver los beneficios o escríbenos directo.`;
-      } else if (local.estado === "REMODELACION") {
-        saludo = `Estamos adecuando este espacio en el Piso ${local.piso || currentFloor}. ¡Muy pronto gran apertura con promociones especiales!`;
-      } else {
-        saludo = `¡Bienvenido a ${local.nombre}! Entra al local para explorar nuestras promociones, destacados y enlace directo.`;
-      }
-
-      clearInterval(typewriterTimer);
-      textoEl.textContent = "";
-      let idx = 0;
-      typewriterTimer = setInterval(() => {
-        textoEl.textContent += saludo.charAt(idx);
-        idx++;
-        if (idx >= saludo.length) clearInterval(typewriterTimer);
-      }, 12);
-
-      actionsEl.innerHTML = "";
-
-      const btnEntrar = document.createElement("button");
-      btnEntrar.className = "btn btn-gold";
-      btnEntrar.textContent = local.estado === "ALQUILER" ? "VER PROPUESTA DE LOCAL" : "ENTRAR AL LOCAL";
-      btnEntrar.onclick = () => {
-        cerrarDialogo();
-        abrirVitrinaLocal(local);
-      };
-      actionsEl.appendChild(btnEntrar);
-
-      const waUrl = construirEnlaceWhatsApp(local);
-      if (waUrl && waUrl !== "#") {
-        const btnWa = document.createElement("a");
-        btnWa.className = "btn btn-wa";
-        btnWa.href = waUrl;
-        btnWa.target = "_blank";
-        btnWa.rel = "noopener noreferrer";
-        btnWa.textContent = local.estado === "ALQUILER" ? "WHATSAPP ARRIENDO" : "WHATSAPP";
-        actionsEl.appendChild(btnWa);
-      }
-
-      const btnCerrar = document.createElement("button");
-      btnCerrar.className = "btn";
-      btnCerrar.textContent = "SEGUIR EXPLORANDO";
-      btnCerrar.onclick = cerrarDialogo;
-      actionsEl.appendChild(btnCerrar);
-
-      box.classList.add("active");
-    }
-
-    function cerrarDialogo() {
-      activeLocal = null;
-      clearInterval(typewriterTimer);
-      document.getElementById("dialogueBox").classList.remove("active");
-    }
-
-    // 2) Vitrina interna completa al "Entrar al local" (Promos, Destacados, Web y WA)
-    function abrirVitrinaLocal(local) {
-      const modal = document.getElementById("storeModal");
-      const accent = local.avatar_color || "#d4af37";
-
-      document.getElementById("storeModalHeader").textContent = `INTERIOR · ${(local.nombre || local.id).toUpperCase()}`;
-      document.getElementById("storeCat").textContent = `${local.categoria || "Comercio"} · PISO ${local.piso || currentFloor}`;
-      document.getElementById("storeName").textContent = local.nombre || local.id;
-      document.getElementById("storeDesc").textContent = local.descripcion || "Explora nuestros productos y atención personalizada.";
-
-      const banner = document.getElementById("storeBanner");
-      banner.style.borderLeft = `4px solid ${accent}`;
-
-      const estEl = document.getElementById("storeEstado");
-      estEl.textContent = local.estado;
-      estEl.className = `estado-tag estado-${local.estado}`;
-
-      const promoBox = document.getElementById("storePromoBox");
-      const promoText = document.getElementById("storePromoText");
-      if (local.promo && String(local.promo).trim() !== "") {
-        promoBox.style.display = "flex";
-        promoText.textContent = local.promo;
-      } else {
-        promoBox.style.display = "none";
-      }
-
-      // Tarjetas de destacados según estado del local
-      const highlightsEl = document.getElementById("storeHighlights");
-      highlightsEl.innerHTML = "";
-
-      const tarjetas = local.estado === "ALQUILER"
-        ? [
-            { titulo: "Visibilidad Interactiva", detalle: "Tu marca con avatar propio y letrero en el recorrido RPG." },
-            { titulo: "Tráfico Directo", detalle: "Botón directo a tu página web, catálogo o WhatsApp." },
-            { titulo: "Gestión Dinámica", detalle: "Actualiza tus promociones y ofertas en tiempo real." }
-          ]
-        : local.estado === "REMODELACION"
-        ? [
-            { titulo: "Próxima Apertura", detalle: "Estamos preparando nuestro catálogo digital y sorpresas." },
-            { titulo: "Contacto Anticipado", detalle: "Escríbenos por WhatsApp para reservas o información." }
-          ]
-        : [
-            { titulo: "Atención Directa", detalle: "Consulta disponibilidad y pedidos sin intermediarios." },
-            { titulo: "Catálogo Digital", detalle: "Explora productos destacados en nuestra página oficial." },
-            { titulo: "Beneficio Visitante", detalle: "Menciona que vienes desde el Centro Comercial Virtual." }
-          ];
-
-      tarjetas.forEach((t) => {
-        const div = document.createElement("div");
-        div.className = "highlight-card";
-        div.innerHTML = `<strong>${t.titulo}</strong><span>${t.detalle}</span>`;
-        highlightsEl.appendChild(div);
-      });
-
-      const footerActions = document.getElementById("storeFooterActions");
-      footerActions.innerHTML = "";
-
-      if (local.estado === "ACTIVO" && local.url && String(local.url).trim() !== "") {
-        const btnWeb = document.createElement("a");
-        btnWeb.className = "btn btn-gold";
-        btnWeb.href = local.url.startsWith("http") ? local.url : `https://${local.url}`;
-        btnWeb.target = "_blank";
-        btnWeb.rel = "noopener noreferrer";
-        btnWeb.textContent = "ABRIR PÁGINA WEB DEL LOCAL";
-        footerActions.appendChild(btnWeb);
-      }
-
-      const waUrl = construirEnlaceWhatsApp(local);
-      if (waUrl && waUrl !== "#") {
-        const btnWa = document.createElement("a");
-        btnWa.className = "btn btn-wa";
-        btnWa.href = waUrl;
-        btnWa.target = "_blank";
-        btnWa.rel = "noopener noreferrer";
-        btnWa.textContent = local.estado === "ALQUILER" ? "CONTACTAR PARA ARRENDAR (WA)" : "CHATEAR POR WHATSAPP";
-        footerActions.appendChild(btnWa);
-      }
-
-      const btnSalir = document.createElement("button");
-      btnSalir.className = "btn";
-      btnSalir.textContent = "VOLVER AL PASILLO";
-      btnSalir.onclick = cerrarVitrina;
-      footerActions.appendChild(btnSalir);
-
-      modal.classList.add("active");
-    }
-
-    function cerrarVitrina() {
-      document.getElementById("storeModal").classList.remove("active");
-    }
-
-    function renderDirectorio() {
-      const grid = document.getElementById("dirGrid");
-      grid.innerHTML = "";
-      const todos = [...floorNodes[1], ...floorNodes[2]];
-
-      todos.forEach((loc) => {
-        const card = document.createElement("div");
-        card.className = "dir-item";
-        card.innerHTML = `
-          <div class="dir-item-top">
-            <span>[P${loc.piso}] ${loc.nombre || loc.id}</span>
-            <span class="estado-tag estado-${loc.estado}">${loc.estado}</span>
-          </div>
-          <p>${loc.promo ? "★ " + loc.promo : (loc.descripcion || "Sin descripción")}</p>
-        `;
-        const btnIr = document.createElement("button");
-        btnIr.className = "btn btn-gold";
-        btnIr.textContent = `IR AL LOCAL (PISO ${loc.piso})`;
-        btnIr.onclick = () => {
-          document.getElementById("dirModal").classList.remove("active");
-          cerrarDialogo();
-          cerrarVitrina();
-
-          const irAlNodo = () => {
-            player.x = loc.doorX;
-            player.y = loc.doorY + 14;
-            player.targetX = null;
-            player.targetY = null;
-            abrirDialogoLocal(loc);
-          };
-
-          if (currentFloor !== loc.piso) {
-            cambiarPiso(loc.piso, loc.doorX, loc.doorY + 14);
-            setTimeout(() => abrirDialogoLocal(loc), 280);
-          } else {
-            irAlNodo();
-          }
-        };
-        card.appendChild(btnIr);
-        grid.appendChild(card);
-      });
-    }
-
-    function resizeCanvas() {
-      canvas.width = canvas.clientWidth;
-      canvas.height = canvas.clientHeight;
-    }
-
-    function calcularCamara() {
-      let camX = player.x - canvas.width / 2;
-      let camY = player.y - canvas.height / 2;
-
-      if (MAP_WIDTH <= canvas.width) {
-        camX = -(canvas.width - MAP_WIDTH) / 2;
-      } else {
-        camX = Math.max(0, Math.min(MAP_WIDTH - canvas.width, camX));
-      }
-
-      if (MAP_HEIGHT <= canvas.height) {
-        camY = -(canvas.height - MAP_HEIGHT) / 2;
-      } else {
-        camY = Math.max(0, Math.min(MAP_HEIGHT - canvas.height, camY));
-      }
-
-      return { camX: Math.round(camX), camY: Math.round(camY) };
-    }
-
-    function esBloqueado(px, py) {
-      const margin = 18;
-      if (px < margin || px > MAP_WIDTH - margin || py < margin || py > MAP_HEIGHT - margin) {
-        return true;
-      }
-
-      // Fuente central solo en Piso 1
-      if (currentFloor === 1) {
-        const fX = 11.4 * TILE_SIZE;
-        const fY = 8.9 * TILE_SIZE;
-        if (Math.hypot(px - fX, py - fY) < 38) {
-          return true;
-        }
-      }
-
-      // Mesas de la plazoleta de comidas solo en Piso 2
-      if (currentFloor === 2) {
-        for (const t of FOOD_TABLES) {
-          if (Math.hypot(px - t.x * TILE_SIZE, py - t.y * TILE_SIZE) < 26) {
-            return true;
-          }
-        }
-      }
-
-      // Bloques de locales del piso actual
-      const nodes = floorNodes[currentFloor] || [];
-      for (const node of nodes) {
-        const rx = node.slot.x * TILE_SIZE;
-        const ry = node.slot.y * TILE_SIZE;
-        const rw = node.slot.w * TILE_SIZE;
-        const rh = node.slot.h * TILE_SIZE;
-        if (px > rx - 6 && px < rx + rw + 6 && py > ry - 6 && py < ry + rh + 2) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    function update(dt) {
-      animClock += dt;
-      const storeOpen = document.getElementById("storeModal").classList.contains("active");
-      const dirOpen = document.getElementById("dirModal").classList.contains("active");
-      if (activeLocal || storeOpen || dirOpen) return;
-
-      let vx = 0;
-      let vy = 0;
-
-      if (keys.left) vx -= 1;
-      if (keys.right) vx += 1;
-      if (keys.up) vy -= 1;
-      if (keys.down) vy += 1;
-
-      if (vx !== 0 || vy !== 0) {
-        player.targetX = null;
-        player.targetY = null;
-        const len = Math.hypot(vx, vy);
-        vx /= len;
-        vy /= len;
-      } else if (player.targetX !== null && player.targetY !== null) {
-        const dx = player.targetX - player.x;
-        const dy = player.targetY - player.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 4) {
-          vx = dx / dist;
-          vy = dy / dist;
-        } else {
-          player.targetX = null;
-          player.targetY = null;
-        }
-      }
-
-      if (vx !== 0 || vy !== 0) {
-        if (Math.abs(vx) > Math.abs(vy)) {
-          player.facing = vx < 0 ? "left" : "right";
-        } else {
-          player.facing = vy < 0 ? "up" : "down";
-        }
-        player.walkFrame += dt * 10;
-
-        const nextX = player.x + vx * player.speed * dt;
-        const nextY = player.y + vy * player.speed * dt;
-        if (!esBloqueado(nextX, player.y) || esBloqueado(player.x, player.y)) player.x = nextX;
-        if (!esBloqueado(player.x, nextY) || esBloqueado(player.x, player.y)) player.y = nextY;
-      } else {
-        player.walkFrame = 0;
-      }
-
-      // Detectar cercanía a locales del piso actual
-      nearbyLocal = null;
-      const nodes = floorNodes[currentFloor] || [];
-      for (const node of nodes) {
-        const d = Math.hypot(player.x - node.doorX, player.y - node.doorY);
-        if (d < 56) {
-          nearbyLocal = node;
-          break;
-        }
-      }
-
-      // Detectar cercanía a la escalera eléctrica
-      const escCenterX = (ESCALATOR_ZONE.x + ESCALATOR_ZONE.w / 2) * TILE_SIZE;
-      const escCenterY = (ESCALATOR_ZONE.y + ESCALATOR_ZONE.h / 2) * TILE_SIZE;
-      nearEscalator = Math.hypot(player.x - escCenterX, player.y - escCenterY) < 68;
-    }
-
-    function drawFuente(cx, cy) {
-      ctx.fillStyle = "#2b3548";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 35, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#475569";
-      ctx.stroke();
-
-      ctx.fillStyle = "#0e7490";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
-      ctx.fill();
-
-      const pulse = ((animClock * 16) % 16) + 6;
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = "#64748b";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 7, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function drawEscaleraElectrica() {
-      const ex = ESCALATOR_ZONE.x * TILE_SIZE;
-      const ey = ESCALATOR_ZONE.y * TILE_SIZE;
-      const ew = ESCALATOR_ZONE.w * TILE_SIZE;
-      const eh = ESCALATOR_ZONE.h * TILE_SIZE;
-
-      // Marco metálico
-      ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = nearEscalator ? "#d4af37" : "#64748b";
-      ctx.lineWidth = 3;
-      ctx.fillRect(ex, ey, ew, eh);
-      ctx.strokeRect(ex, ey, ew, eh);
-
-      // Peldaños animados
-      const dir = currentFloor === 1 ? -1 : 1; // Sube en P1, baja en P2
-      const offset = ((animClock * 28 * dir) % 16 + 16) % 16;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(ex + 8, ey + 6, ew - 16, eh - 12);
-      ctx.clip();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(ex + 8, ey + 6, ew - 16, eh - 12);
-
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2;
-      for (let sy = ey - 16 + offset; sy < ey + eh + 16; sy += 16) {
-        ctx.beginPath();
-        ctx.moveTo(ex + 10, sy);
-        ctx.lineTo(ex + ew - 10, sy);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // Pasamanos laterales dorados
-      ctx.fillStyle = "#d4af37";
-      ctx.fillRect(ex + 2, ey + 4, 5, eh - 8);
-      ctx.fillRect(ex + ew - 7, ey + 4, 5, eh - 8);
-
-      // Etiqueta superior
-      ctx.fillStyle = "#141821";
-      ctx.fillRect(ex - 10, ey - 24, ew + 20, 18);
-      ctx.strokeStyle = "#d4af37";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(ex - 10, ey - 24, ew + 20, 18);
-
-      ctx.fillStyle = "#fde047";
-      ctx.font = "bold 10px Courier New";
-      ctx.textAlign = "center";
-      ctx.fillText(currentFloor === 1 ? "▲ SUBIR PISO 2" : "▼ BAJAR PISO 1", ex + ew / 2, ey - 12);
-
-      if (nearEscalator) {
-        const floatY = Math.sin(animClock * 6) * 2.5;
-        ctx.fillStyle = "#141821";
-        ctx.strokeStyle = "#22c55e";
-        ctx.lineWidth = 2;
-        ctx.fillRect(ex - 8, ey + eh + 6 + floatY, ew + 16, 19);
-        ctx.strokeRect(ex - 8, ey + eh + 6 + floatY, ew + 16, 19);
-        ctx.fillStyle = "#86efac";
-        ctx.fillText("[A / ESPACIO]", ex + ew / 2, ey + eh + 19 + floatY);
-      }
-    }
-
-    function drawMesaPlazoleta(tx, ty) {
-      // Sillas
-      ctx.fillStyle = "#1494ad";
-      ctx.fillRect(tx - 24, ty - 7, 8, 14);
-      ctx.fillRect(tx + 16, ty - 7, 8, 14);
-
-      // Mesa
-      ctx.fillStyle = "#334155";
-      ctx.beginPath();
-      ctx.arc(tx, ty, 15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#d4af37";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-
-    function drawPersonaje(px, py, isPlayer, colorMain, walkPhase) {
-      const bob = Math.abs(Math.sin(walkPhase)) * 3;
-      const swing = Math.sin(walkPhase) * 4;
-
-      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
-      ctx.beginPath();
-      ctx.ellipse(px, py + 13, 11, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(px - 7, py + 4 - bob * 0.4, 5, 9 + swing * 0.4);
-      ctx.fillRect(px + 2, py + 4 - bob * 0.4, 5, 9 - swing * 0.4);
-
-      ctx.fillStyle = colorMain;
-      ctx.fillRect(px - 8, py - 5 - bob, 16, 11);
-      ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(px - 8, py - 5 - bob, 16, 11);
-
-      ctx.fillStyle = "#fcd34d";
-      ctx.fillRect(px - 7, py - 17 - bob, 14, 12);
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(px - 7, py - 17 - bob, 14, 12);
-
-      ctx.fillStyle = isPlayer ? "#14532d" : "#334155";
-      ctx.fillRect(px - 7, py - 18 - bob, 14, 4);
-
-      ctx.fillStyle = "#0f172a";
-      if (!isPlayer || player.facing !== "up") {
-        const ox = isPlayer && player.facing === "left" ? -3 : isPlayer && player.facing === "right" ? 1 : -1;
-        ctx.fillRect(px - 3 + ox, py - 12 - bob, 2, 3);
-        ctx.fillRect(px + 2 + ox, py - 12 - bob, 2, 3);
-      }
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const { camX, camY } = calcularCamara();
-
-      ctx.save();
-      ctx.translate(-camX, -camY);
-
-      ctx.fillStyle = "#090d16";
-      ctx.fillRect(-100, -100, MAP_WIDTH + 200, MAP_HEIGHT + 200);
-
-      // Piso diferenciado por planta
-      for (let r = 0; r < MAP_ROWS; r++) {
-        for (let c = 0; c < MAP_COLS; c++) {
-          const tx = c * TILE_SIZE;
-          const ty = r * TILE_SIZE;
-          if (currentFloor === 1) {
-            ctx.fillStyle = (r + c) % 2 === 0 ? "#172030" : "#131b29";
-          } else {
-            ctx.fillStyle = (r + c) % 2 === 0 ? "#1b2132" : "#161b29";
-          }
-          ctx.fillRect(tx, ty, TILE_SIZE, TILE_SIZE);
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(tx, ty, TILE_SIZE, TILE_SIZE);
-        }
-      }
-
-      // Pasillo central
-      ctx.fillStyle = currentFloor === 1 ? "rgba(212, 175, 55, 0.07)" : "rgba(20, 148, 173, 0.08)";
-      ctx.fillRect(1.8 * TILE_SIZE, 7.5 * TILE_SIZE, 18.8 * TILE_SIZE, 2.8 * TILE_SIZE);
-      ctx.strokeStyle = currentFloor === 1 ? "rgba(212, 175, 55, 0.25)" : "rgba(20, 148, 173, 0.3)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(1.8 * TILE_SIZE, 7.5 * TILE_SIZE, 18.8 * TILE_SIZE, 2.8 * TILE_SIZE);
-
-      if (currentFloor === 1) {
-        drawFuente(11.4 * TILE_SIZE, 8.9 * TILE_SIZE);
-      } else {
-        // Zona Plazoleta de Comidas en Piso 2
-        ctx.fillStyle = "rgba(212, 175, 55, 0.06)";
-        ctx.fillRect(3.2 * TILE_SIZE, 11.4 * TILE_SIZE, 16.4 * TILE_SIZE, 4.2 * TILE_SIZE);
-        ctx.strokeStyle = "rgba(212, 175, 55, 0.25)";
-        ctx.strokeRect(3.2 * TILE_SIZE, 11.4 * TILE_SIZE, 16.4 * TILE_SIZE, 4.2 * TILE_SIZE);
-
-        ctx.fillStyle = "rgba(212, 175, 55, 0.55)";
-        ctx.font = "bold 12px Courier New";
-        ctx.textAlign = "center";
-        ctx.fillText("★ PLAZOLETA DE COMIDAS · PISO 2 ★", 11.4 * TILE_SIZE, 12.0 * TILE_SIZE);
-
-        for (const t of FOOD_TABLES) {
-          drawMesaPlazoleta(t.x * TILE_SIZE, t.y * TILE_SIZE);
-        }
-      }
-
-      // Escalera eléctrica
-      drawEscaleraElectrica();
-
-      // Locales del piso actual
-      const nodes = floorNodes[currentFloor] || [];
-      for (const node of nodes) {
-        const x = node.slot.x * TILE_SIZE;
-        const y = node.slot.y * TILE_SIZE;
-        const w = node.slot.w * TILE_SIZE;
-        const h = node.slot.h * TILE_SIZE;
-        const accent = node.avatar_color || "#1494AD";
-
-        ctx.fillStyle = "rgba(0,0,0,0.48)";
-        ctx.fillRect(x + 6, y + 8, w, h);
-
-        ctx.fillStyle = node.estado === "ALQUILER" ? "#241f11" : node.estado === "REMODELACION" ? "#241a12" : "#1b2434";
-        ctx.strokeStyle = node.estado === "ALQUILER" ? "#d4af37" : node.estado === "REMODELACION" ? "#e09f1f" : "#475569";
-        ctx.lineWidth = 3;
-        ctx.fillRect(x, y, w, h);
-        ctx.strokeRect(x, y, w, h);
-
-        // Toldo
-        const awningH = 18;
-        ctx.fillStyle = accent;
-        ctx.fillRect(x + 2, y + 2, w - 4, awningH);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
-        for (let sx = x + 8; sx < x + w - 8; sx += 22) {
-          ctx.fillRect(sx, y + 2, 10, awningH);
-        }
-
-        // Vitrinas iluminadas
-        if (node.estado === "ACTIVO") {
-          ctx.fillStyle = "rgba(125, 211, 252, 0.16)";
-          ctx.strokeStyle = "rgba(125, 211, 252, 0.45)";
-          ctx.lineWidth = 1.5;
-          ctx.fillRect(x + 14, y + h - 38, 34, 22);
-          ctx.strokeRect(x + 14, y + h - 38, 34, 22);
-          ctx.fillRect(x + w - 48, y + h - 38, 34, 22);
-          ctx.strokeRect(x + w - 48, y + h - 38, 34, 22);
-        }
-
-        // Puerta
-        const doorW = 30;
-        const doorH = 30;
-        const dx = x + w / 2 - doorW / 2;
-        const dy = y + h - doorH;
-        ctx.fillStyle = node.estado === "ACTIVO" ? "#0f172a" : "#27272a";
-        ctx.fillRect(dx, dy, doorW, doorH);
-        ctx.strokeStyle = node.estado === "ALQUILER" ? "#d4af37" : "#94a3b8";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(dx, dy, doorW, doorH);
-
-        // Cinta de obra si está en remodelación
-        if (node.estado === "REMODELACION") {
-          ctx.fillStyle = "#facc15";
-          ctx.fillRect(x + 6, y + h - 22, w - 12, 9);
-          ctx.fillStyle = "#090c12";
-          for (let sx = x + 8; sx < x + w - 12; sx += 16) {
-            ctx.fillRect(sx, y + h - 22, 7, 9);
-          }
-        }
-
-        // Letrero
-        const label = node.estado === "ALQUILER" ? "SE ALQUILA" : (node.nombre || node.id);
-        ctx.font = "bold 11px Courier New";
-        ctx.textAlign = "center";
-        ctx.fillStyle = node.estado === "ALQUILER" ? "#fde047" : "#f8fafc";
-        ctx.fillText(label.slice(0, 23), x + w / 2, y + 36);
-
-        // NPC en la puerta
-        drawPersonaje(node.doorX, node.doorY - 6, false, accent, 0);
-
-        if (nearbyLocal && nearbyLocal.id === node.id && !activeLocal) {
-          const floatY = Math.sin(animClock * 6) * 2.5;
-          ctx.fillStyle = "#141821";
-          ctx.strokeStyle = "#d4af37";
-          ctx.lineWidth = 2;
-          ctx.fillRect(node.doorX - 46, node.doorY - 46 + floatY, 92, 20);
-          ctx.strokeRect(node.doorX - 46, node.doorY - 46 + floatY, 92, 20);
-          ctx.fillStyle = "#fde047";
-          ctx.font = "bold 10px Courier New";
-          ctx.fillText("[A / ENTRAR]", node.doorX, node.doorY - 33 + floatY);
-        }
-      }
-
-      // Jugador
-      drawPersonaje(player.x, player.y, true, "#1a801c", player.walkFrame);
-
-      ctx.restore();
-    }
-
-    let lastTime = performance.now();
-    function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-      update(dt);
-      draw();
-      requestAnimationFrame(loop);
-    }
-
-    function ejecutarAccionContextual() {
-      const storeOpen = document.getElementById("storeModal").classList.contains("active");
-      if (storeOpen) {
-        cerrarVitrina();
-        return;
-      }
-      if (activeLocal) {
-        const target = activeLocal;
-        cerrarDialogo();
-        abrirVitrinaLocal(target);
-        return;
-      }
-      if (nearbyLocal) {
-        abrirDialogoLocal(nearbyLocal);
-        return;
-      }
-      if (nearEscalator) {
-        cambiarPiso(currentFloor === 1 ? 2 : 1);
-      }
-    }
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") keys.up = true;
-      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.down = true;
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
-
-      if (e.key === " " || e.key === "Enter") {
-        e.preventDefault();
-        ejecutarAccionContextual();
-      } else if (e.key === "Escape") {
-        cerrarDialogo();
-        cerrarVitrina();
-        document.getElementById("dirModal").classList.remove("active");
-      }
-    });
-
-    window.addEventListener("keyup", (e) => {
-      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") keys.up = false;
-      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.down = false;
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
-    });
-
-    canvas.addEventListener("pointerdown", (e) => {
-      const storeOpen = document.getElementById("storeModal").classList.contains("active");
-      if (activeLocal || storeOpen) return;
-
-      const rect = canvas.getBoundingClientRect();
-      const { camX, camY } = calcularCamara();
-      const worldX = (e.clientX - rect.left) + camX;
-      const worldY = (e.clientY - rect.top) + camY;
-
-      // Clic en escalera eléctrica
-      const ex = ESCALATOR_ZONE.x * TILE_SIZE;
-      const ey = ESCALATOR_ZONE.y * TILE_SIZE;
-      const ew = ESCALATOR_ZONE.w * TILE_SIZE;
-      const eh = ESCALATOR_ZONE.h * TILE_SIZE;
-      if (worldX >= ex && worldX <= ex + ew && worldY >= ey && worldY <= ey + eh) {
-        if (nearEscalator) {
-          cambiarPiso(currentFloor === 1 ? 2 : 1);
-        } else {
-          player.targetX = (ESCALATOR_ZONE.x - 0.5) * TILE_SIZE;
-          player.targetY = (ESCALATOR_ZONE.y + ESCALATOR_ZONE.h / 2) * TILE_SIZE;
-        }
-        return;
-      }
-
-      // Clic en algún local del piso actual
-      const nodes = floorNodes[currentFloor] || [];
-      for (const node of nodes) {
-        const x = node.slot.x * TILE_SIZE;
-        const y = node.slot.y * TILE_SIZE;
-        const w = node.slot.w * TILE_SIZE;
-        const h = node.slot.h * TILE_SIZE;
-        if (worldX >= x && worldX <= x + w && worldY >= y && worldY <= y + h) {
-          const dist = Math.hypot(player.x - node.doorX, player.y - node.doorY);
-          if (dist < 78) {
-            abrirDialogoLocal(node);
-          } else {
-            player.targetX = node.doorX;
-            player.targetY = node.doorY + 12;
-          }
-          return;
-        }
-      }
-
-      player.targetX = worldX;
-      player.targetY = worldY;
-    });
-
-    document.querySelectorAll(".dpad-btn").forEach((btn) => {
-      const dir = btn.dataset.dir;
-      const press = (ev) => {
-        ev.preventDefault();
-        keys[dir] = true;
-        btn.classList.add("pressed");
-      };
-      const release = (ev) => {
-        ev.preventDefault();
-        keys[dir] = false;
-        btn.classList.remove("pressed");
-      };
-      btn.addEventListener("pointerdown", press);
-      btn.addEventListener("pointerup", release);
-      btn.addEventListener("pointerleave", release);
-      btn.addEventListener("pointercancel", release);
-    });
-
-    document.getElementById("btnTouchA").addEventListener("pointerdown", (ev) => {
-      ev.preventDefault();
-      ejecutarAccionContextual();
-    });
-
-    document.getElementById("btnSwitchFloor").addEventListener("click", () => {
-      cambiarPiso(currentFloor === 1 ? 2 : 1);
-    });
-
-    document.getElementById("btnSync").addEventListener("click", () => cargarDatos(true));
-    document.getElementById("btnDirectorio").addEventListener("click", () => {
-      renderDirectorio();
-      document.getElementById("dirModal").classList.add("active");
-    });
-    document.getElementById("btnCloseDirModal").addEventListener("click", () => {
-      document.getElementById("dirModal").classList.remove("active");
-    });
-    document.getElementById("btnCloseStoreModal").addEventListener("click", cerrarVitrina);
-
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-    cargarDatos(false);
-    requestAnimationFrame(loop);
-  </script>
+  <div><button class="ab y" id="bB">B</button><button class="ab" id="bA">A</button></div>
+</footer>
+
+<div class="mod hide" id="mStore"><div class="card">
+  <div class="bar"><div class="url" id="sUrl"></div><a class="b" id="sOpen" target="_blank" rel="noopener noreferrer">Abrir ↗</a><button class="b" id="sX">✕</button></div>
+  <div class="ban" id="sBan"><span class="tag" id="sTag"></span><h2 class="px" id="sName"></h2><p id="sDesc"></p></div>
+  <div class="promo hide" id="sPromo"></div>
+  <div class="gr" id="sGr"></div>
+  <div class="act" id="sAct"></div>
+</div></div>
+
+<div class="mod hide" id="mDir"><div class="card">
+  <div class="bar"><b class="px">🗺️ DIRECTORIO · VIAJE RÁPIDO</b><button class="b" id="dX">✕</button></div>
+  <div class="gr" id="dGr"></div>
+  <button class="b" id="dFountain">⛲ Ir a la fuente central</button>
+</div></div>
+
+<script>
+// ============ CONFIGURACIÓN ============
+const GS_URL="https://script.google.com/macros/s/AKfycbyXmTyKkEtfUTyy4VZwMITYRXcdUpVdmN2Q9m1N3xt07OEO_7WaPf2q6V0WZwrR1kQH/exec";
+const CK="pp_rpg16_cache_v1",CMS=5*60*1000;
+const FB={config:{nombre_mall:"Pixel Plaza RPG",whatsapp_admin:"573000000000",mensaje_alquiler:"Hola, vi un local disponible en el Centro Comercial Virtual y quiero información."},
+locales:[
+{id:"l1",estado:"ACTIVO",nombre:"TechStore Centro",categoria:"Tecnología",descripcion:"Accesorios gamer, periféricos y consolas retro.",url:"https://ejemplo.com/techstore",whatsapp:"573001112233",avatar_color:"#1494AD",promo:"10% de descuento mencionando Pixel Plaza"},
+{id:"l2",estado:"ALQUILER",nombre:"Local Disponible #02",categoria:"Disponible",descripcion:"Espacio estratégico para tu marca, catálogo web o tienda online.",avatar_color:"#d4af37",promo:"Tarifa especial de lanzamiento"},
+{id:"l3",estado:"REMODELACION",nombre:"Librería Arcana",categoria:"Cultura",descripcion:"Preparamos nuestra vitrina con manga y libros de colección.",url:"https://ejemplo.com/arcana",whatsapp:"573004445566",avatar_color:"#7c3aed",promo:"Preventa exclusiva de apertura"},
+{id:"l4",estado:"ACTIVO",nombre:"Moda Estilo Urbano",categoria:"Ropa",descripcion:"Colección de temporada y calzado urbano con envíos a todo el país.",url:"https://ejemplo.com/moda",whatsapp:"573007778899",avatar_color:"#db2777",promo:"Envío gratis desde $120.000"},
+{id:"l5",estado:"ALQUILER",nombre:"Local Disponible #05",categoria:"Disponible",descripcion:"Conecta tu web o WhatsApp Business con los visitantes del mall.",avatar_color:"#1494AD",promo:"Incluye avatar y vitrina de promos"},
+{id:"l6",estado:"ACTIVO",nombre:"Burger 16-Bit",categoria:"Comidas",descripcion:"Hamburguesas artesanales, papas crujientes y malteadas.",url:"https://ejemplo.com/burger",whatsapp:"573008889900",avatar_color:"#dc2626",promo:"Combo doble + bebida 15% OFF"},
+{id:"l7",estado:"ACTIVO",nombre:"Café Altura",categoria:"Comidas",descripcion:"Café de origen, postres caseros y desayunos.",url:"https://ejemplo.com/cafe",whatsapp:"573002223344",avatar_color:"#b45309",promo:"2x1 en capuchino por la tarde"},
+{id:"l8",estado:"ALQUILER",nombre:"Local Plazoleta #08",categoria:"Disponible",descripcion:"Local en zona gastronómica de alto flujo.",avatar_color:"#d4af37",promo:"Listo para publicar tu menú digital"}]};
+
+const TS=32,COLS=48,ROWS=36;
+// Posiciones fijas de locales en el mapa: [puertaX, puertaY, ancho en tiles]
+const SLOTS=[[10,8,7],[24,8,7],[38,8,7],[8,18,6],[40,18,6],[12,29,7],[24,29,7],[36,29,7]];
+const T={FLOOR:0,CARPET:1,WALL:2,SHOP:3,WIN:4,DOOR:5,WATER:6,EDGE:7,PLANT:8,BENCH:9,LAMP:10};
+const SOLID=new Set([T.WALL,T.SHOP,T.WIN,T.WATER,T.EDGE,T.PLANT,T.BENCH,T.LAMP]);
+
+let cfg={...FB.config},nodes=[],grid=[],doors={},ZOOM=2,activeT=null;
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const por=document.getElementById("por").getContext("2d");
+const $=id=>document.getElementById(id);
+const player={x:24*TS+16,y:22*TS,dir:"down",frame:0,at:0};
+const cam={x:0,y:0,snap:true};
+const keys={},touch={};
+const npcs=[
+{name:"GUARDIA PIXEL",x:16*TS,y:23*TS,dir:"right",hair:"#facc15",shirt:"#2563eb",ax:"x",min:16*TS,max:21*TS,sp:40,wait:0,say:"¡Bienvenido a Pixel Plaza! Camina hasta una tienda y presiona ESPACIO para entrar."},
+{name:"GUÍA SOFÍA",x:31*TS,y:13*TS,dir:"down",hair:"#ec4899",shirt:"#10b981",ax:"y",min:13*TS,max:20*TS,sp:36,wait:1.5,say:"Tip: abre el MAPA [M] para viajar al instante a cualquier local."}];
+
+// ============ UTILIDADES ============
+const estado=s=>{s=String(s||"ACTIVO").trim().toUpperCase();return s==="ALQUILER"||s==="DISPONIBLE"?"ALQUILER":["REMODELACION","REMODELACIÓN","OBRA"].includes(s)?"REMODELACION":"ACTIVO"};
+const hex=c=>/^#[0-9a-f]{6}$/i.test(String(c||""))?c:"#1494AD";
+const mix=(h,t)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=v=>Math.round(v+(255-v)*t);return`rgb(${f(r)},${f(g)},${f(b)})`};
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+function waLink(n){
+  const adm=String(cfg.whatsapp_admin||"").replace(/\D/g,""),own=String(n.whatsapp||"").replace(/\D/g,"");
+  if(n.estado==="ALQUILER"){return adm?`https://wa.me/${adm}?text=${encodeURIComponent((cfg.mensaje_alquiler||"Hola, me interesa un local.")+" ("+n.nombre+")")}`:null}
+  const num=own||adm;return num?`https://wa.me/${num}?text=${encodeURIComponent("Hola, vengo desde "+(cfg.nombre_mall||"Pixel Plaza")+" y quiero saber más sobre "+n.nombre)}`:null}
+function greeting(n){
+  if(n.estado==="ALQUILER")return`¡Hola! Este local está disponible para tu marca. ¿Quieres ver la propuesta?`;
+  if(n.estado==="REMODELACION")return`Estamos remodelando ${n.nombre}. ¡Muy pronto gran apertura! ¿Quieres ver el avance?`;
+  return`¡Bienvenido a ${n.nombre}! ${n.promo?n.promo+". ":""}¿Entramos a ver el local?`}
+
+// ============ DATOS (GOOGLE SHEETS) ============
+async function load(force){
+  if(!force){try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c&&Date.now()-c.ts<CMS&&Array.isArray(c.locales)){apply(c.config,c.locales,"Caché");return}}catch(_){}}
+  $("sync").textContent="...";
+  try{
+    const r=await fetch(GS_URL),j=await r.json();
+    if(j&&j.status==="ok"&&Array.isArray(j.locales)&&j.locales.length){
+      const c={...FB.config,...(j.config||{})};
+      try{localStorage.setItem(CK,JSON.stringify({ts:Date.now(),config:c,locales:j.locales}))}catch(_){}
+      apply(c,j.locales,"Sheets");return}
+  }catch(e){console.warn("Sheets no disponible, usando respaldo",e)}
+  apply(FB.config,FB.locales,"Respaldo")}
+function apply(c,locs,label){
+  cfg=c;
+  nodes=locs.slice(0,SLOTS.length).map((l,i)=>{
+    const [dx,dy,w]=SLOTS[i],col=hex(l.avatar_color),est=estado(l.estado);
+    return{...l,nombre:String(l.nombre||l.id||"Local"),estado:est,col,dx,dy,w,piso:l.piso||1};
+  });
+  $("mall").textContent=(cfg.nombre_mall||"Pixel Plaza").toUpperCase();document.title=cfg.nombre_mall||"Pixel Plaza";
+  $("sync").textContent=`${label} · ${nodes.length}`;
+  buildMap();activeT=null}
+
+// ============ MAPA ============
+function buildMap(){
+  grid=Array.from({length:ROWS},()=>Array(COLS).fill(T.FLOOR));doors={};
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(y<=2||y>=ROWS-2||x<=1||x>=COLS-2)grid[y][x]=T.WALL;
+  for(let y=9;y<=25;y++)for(let x=23;x<=25;x++)grid[y][x]=T.CARPET;
+  for(let x=9;x<=38;x++)for(let y=17;y<=19;y++)grid[y][x]=T.CARPET;
+  for(let y=16;y<=20;y++)for(let x=22;x<=26;x++)grid[y][x]=(y==16||y==20||x==22||x==26)?T.EDGE:T.WATER;
+  nodes.forEach(n=>{
+    const h=Math.floor(n.w/2);
+    for(let y=n.dy-3;y<=n.dy;y++)for(let x=n.dx-h;x<=n.dx+h;x++){
+      if(y===n.dy){if(x===n.dx){grid[y][x]=T.DOOR;doors[x+","+y]=n;doors[x+","+(y+1)]=n}else grid[y][x]=T.WIN}
+      else grid[y][x]=T.SHOP}
+    if(grid[n.dy+1])grid[n.dy+1][n.dx]=T.CARPET});
+  [[19,14],[29,14],[19,22],[29,22],[10,11],[18,11],[29,11],[37,11],[19,31],[29,31],[16,24],[32,24]].forEach(([x,y])=>{if(grid[y][x]===T.FLOOR)grid[y][x]=T.PLANT});
+  [[20,18],[28,18],[16,14],[32,14]].forEach(([x,y])=>{if(grid[y][x]===T.FLOOR)grid[y][x]=T.BENCH});
+  [[21,15],[27,15],[21,21],[27,21],[12,16],[36,16]].forEach(([x,y])=>{if(grid[y][x]===T.FLOOR)grid[y][x]=T.LAMP})}
+const solid=(tx,ty)=>tx<0||ty<0||tx>=COLS||ty>=ROWS||SOLID.has(grid[ty][tx]);
+function canMove(x,y){
+  for(const[cx,cy]of[[x-8,y-2],[x+8,y-2],[x-8,y+10],[x+8,y+10]])if(solid(Math.floor(cx/TS),Math.floor(cy/TS)))return false;
+  return true}
+
+// ============ AUDIO ============
+let ac=null,audioOn=false,bgm=null;
+function tone(f,d,type="square",v=.06){if(!audioOn||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(_){}}
+const blip=()=>tone(740+Math.random()*90,.04,"square",.03);
+const ok=()=>{tone(587,.07);setTimeout(()=>tone(880,.14),70)};
+const warpSnd=()=>[330,440,554,659,880].forEach((n,i)=>setTimeout(()=>tone(n,.09,"triangle",.08),i*55));
+function toggleAudio(){
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();
+  audioOn=!audioOn;$("bAudio").textContent=audioOn?"🔊":"🔇";
+  clearInterval(bgm);
+  if(audioOn){ok();const m=[523,659,784,659,587,698,880,698,523,659,784,988,1047,784,659,523];let s=0;bgm=setInterval(()=>{if(!dlgS.open)tone(m[s++%m.length],.22,"triangle",.03)},340)}}
+
+// ============ DIÁLOGO RPG ============
+let dlgS={open:false,full:"",n:0,choices:null,sel:0,tm:null,onPick:null};
+function portrait(hair,shirt){
+  por.fillStyle="#1e293b";por.fillRect(0,0,32,32);
+  por.fillStyle=shirt;por.fillRect(6,22,20,10);
+  por.fillStyle="#fed7aa";por.fillRect(13,19,6,4);por.fillRect(9,8,14,12);
+  por.fillStyle=hair;por.fillRect(8,5,16,5);por.fillRect(8,8,2,8);por.fillRect(22,8,2,8);
+  por.fillStyle="#0f172a";por.fillRect(11,13,2,3);por.fillRect(19,13,2,3);
+  por.fillStyle="#9a3412";por.fillRect(14,17,4,1)}
+function openDlg(speaker,text,hair,shirt,choices,onPick){
+  portrait(hair,shirt);
+  clearInterval(dlgS.tm);
+  dlgS={open:true,full:text,n:0,choices,sel:0,tm:null,onPick};
+  $("spk").textContent=speaker;$("txt").textContent="";
+  $("ch").classList.add("hide");$("cont").classList.add("hide");
+  $("dlg").classList.remove("hide");$("float").classList.add("hide");
+  dlgS.tm=setInterval(()=>{
+    dlgS.n++;$("txt").textContent=dlgS.full.slice(0,dlgS.n);
+    if(dlgS.n%3==0)blip();
+    if(dlgS.n>=dlgS.full.length){clearInterval(dlgS.tm);footer()}},22)}
+function footer(){
+  if(dlgS.choices){
+    const c=$("ch");c.innerHTML="";
+    dlgS.choices.forEach((t,i)=>{const b=el("button","c"+(i===dlgS.sel?" on":""),(i===dlgS.sel?"► ":"  ")+t);b.onclick=()=>pick(i);c.appendChild(b)});
+    c.classList.remove("hide")}
+  else $("cont").classList.remove("hide")}
+function pick(i){dlgS.sel=i;ok();const f=dlgS.onPick;closeDlg();if(f)f(i)}
+function closeDlg(){clearInterval(dlgS.tm);dlgS.open=false;$("dlg").classList.add("hide")}
+function interact(){
+  if(!ac&&false)return;
+  if(dlgS.open){
+    if(dlgS.n<dlgS.full.length){clearInterval(dlgS.tm);dlgS.n=dlgS.full.length;$("txt").textContent=dlgS.full;footer()}
+    else if(dlgS.choices)pick(dlgS.sel);else closeDlg();
+    return}
+  if(!activeT)return;
+  ok();
+  if(activeT.type==="store"){
+    const n=activeT.data;
+    openDlg(n.nombre.toUpperCase(),greeting(n),n.col,mix(n.col,.2),[n.estado==="ALQUILER"?"Ver propuesta":"Entrar al local","Seguir explorando"],i=>{if(i===0)openStore(n)})}
+  else{
+    const p=activeT.data;
+    p.dir=Math.abs(player.x-p.x)>Math.abs(player.y-p.y)?(player.x<p.x?"left":"right"):(player.y<p.y?"up":"down");
+    openDlg(p.name,p.say,p.hair,p.shirt,null,null)}}
+const anyModal=()=>!$("mStore").classList.contains("hide")||!$("mDir").classList.contains("hide");
+function back(){if(dlgS.open)closeDlg();else if(!$("mStore").classList.contains("hide"))closeStore();else if(!$("mDir").classList.contains("hide"))closeDir()}
+
+// ============ VITRINA DEL LOCAL ============
+function openStore(n){
+  $("sUrl").textContent="🔒 "+(n.url||"pixel-plaza.local/"+n.id);
+  const o=$("sOpen");
+  if(n.url&&n.estado==="ACTIVO"){o.href=/^https?:/i.test(n.url)?n.url:"https://"+n.url;o.classList.remove("hide")}else o.classList.add("hide");
+  $("sBan").style.background=`linear-gradient(135deg,${n.col} 0%,#0f172a 100%)`;
+  $("sTag").textContent=`${n.categoria||"Comercio"} · ${n.estado}`;
+  $("sName").textContent=n.nombre.toUpperCase();
+  $("sDesc").textContent=n.descripcion||"Explora nuestros productos y atención personalizada.";
+  const pr=$("sPromo");
+  if(n.promo){pr.textContent="★ "+n.promo;pr.classList.remove("hide")}else pr.classList.add("hide");
+  const cards=n.estado==="ALQUILER"?[["Visibilidad","Tu marca con avatar y letrero propio en el recorrido."],["Tráfico directo","Botón a tu web, catálogo o WhatsApp."],["Gestión dinámica","Cambia promos desde tu hoja de cálculo."]]
+    :n.estado==="REMODELACION"?[["Próxima apertura","Estamos preparando el catálogo digital."],["Contacto anticipado","Escríbenos por WhatsApp para reservas."]]
+    :[["Atención directa","Consulta disponibilidad sin intermediarios."],["Catálogo digital","Explora productos en nuestra web oficial."],["Beneficio visitante","Menciona que vienes de Pixel Plaza."]];
+  const g=$("sGr");g.innerHTML="";
+  cards.forEach(([t,d])=>{const c=el("div","hc");c.append(el("b",null,t),el("span",null,d));g.appendChild(c)});
+  const a=$("sAct");a.innerHTML="";
+  const w=waLink(n);
+  if(w){const l=el("a","b w",n.estado==="ALQUILER"?"💬 Contactar para arrendar":"💬 WhatsApp");l.href=w;l.target="_blank";l.rel="noopener noreferrer";a.appendChild(l)}
+  const s=el("button","b g","🎮 Volver al mall");s.onclick=closeStore;a.appendChild(s);
+  $("mStore").classList.remove("hide")}
+function closeStore(){$("mStore").classList.add("hide");player.y+=12}
+
+// ============ DIRECTORIO / VIAJE RÁPIDO ============
+function openDir(){
+  closeDlg();const g=$("dGr");g.innerHTML="";
+  nodes.forEach(n=>{
+    const b=el("button","dr");
+    b.append(el("b","px",n.nombre.toUpperCase().slice(0,22)),el("span",null,`${n.categoria||"Comercio"} · ${n.estado}`),el("span",null,n.promo?"★ "+n.promo:""));
+    b.onclick=()=>{closeDir();teleport(n.dx,n.dy+1);setTimeout(()=>{activeT={type:"store",data:n};interact()},350)};
+    g.appendChild(b)});
+  $("mDir").classList.remove("hide")}
+function closeDir(){$("mDir").classList.add("hide")}
+function teleport(tx,ty){
+  warpSnd();const w=$("warp");w.classList.remove("on");void w.offsetWidth;w.classList.add("on");
+  player.x=tx*TS+TS/2;player.y=ty*TS+TS/2;player.dir="up";cam.snap=true}
+
+// ============ PROXIMIDAD ============
+function proximity(){
+  const tx=Math.floor(player.x/TS),ty=Math.floor(player.y/TS);
+  let st=null;
+  for(const[ox,oy]of[[0,0],[0,-1],[0,1],[-1,0],[1,0]]){const s=doors[(tx+ox)+","+(ty+oy)];if(s){st=s;break}}
+  let np=null;for(const p of npcs)if(Math.hypot(player.x-p.x,player.y-p.y)<44){np=p;break}
+  $("zone").textContent=st?"🏪 Frente a: "+st.nombre:ty<13?"📍 Ala Norte":ty>24?"📍 Plazoleta Sur":tx<16?"📍 Ala Oeste":tx>32?"📍 Ala Este":"⛲ Plazoleta Central";
+  const f=$("float");
+  if(st){activeT={type:"store",data:st};f.textContent="▼ ENTRAR";}
+  else if(np){activeT={type:"npc",data:np};f.textContent="💬 HABLAR";}
+  else activeT=null;
+  f.classList.toggle("hide",!activeT||dlgS.open)}
+
+// ============ RENDER ============
+function tile(x,y,t,time){
+  const px=x*TS,py=y*TS;
+  if(t===T.WALL){ctx.fillStyle="#1e2436";ctx.fillRect(px,py,TS,TS);ctx.fillStyle="#2d354f";ctx.fillRect(px+2,py+2,TS-4,TS-6);ctx.fillStyle="#111521";ctx.fillRect(px,py+TS-4,TS,4);return}
+  ctx.fillStyle=(x+y)%2?"#cbd5e1":"#e2e8f0";ctx.fillRect(px,py,TS,TS);
+  ctx.fillStyle="#f8fafc";ctx.fillRect(px,py,TS,2);ctx.fillRect(px,py,2,TS);
+  ctx.fillStyle="#94a3b8";ctx.fillRect(px,py+TS-1,TS,1);
+  if(t===T.CARPET){ctx.fillStyle="#b91c1c";ctx.fillRect(px+2,py+2,TS-4,TS-4);ctx.fillStyle="#dc2626";ctx.fillRect(px+4,py+4,TS-8,TS-8);ctx.fillStyle="#fbbf24";if(grid[y][x-1]!==T.CARPET)ctx.fillRect(px+2,py,2,TS);if(grid[y][x+1]!==T.CARPET)ctx.fillRect(px+TS-4,py,2,TS)}
+  else if(t===T.EDGE){ctx.fillStyle="#64748b";ctx.fillRect(px,py,TS,TS);ctx.fillStyle="#94a3b8";ctx.fillRect(px+2,py+2,TS-4,TS-6);ctx.fillStyle="#334155";ctx.fillRect(px+4,py+4,TS-8,TS-8)}
+  else if(t===T.WATER){ctx.fillStyle="#0284c7";ctx.fillRect(px,py,TS,TS);const w=Math.sin(time*4+x+y)*3;ctx.fillStyle="#38bdf8";ctx.fillRect(px+4+w,py+8,12,3);ctx.fillStyle="#bae6fd";ctx.fillRect(px+10-w,py+20,10,2)}
+  else if(t===T.PLANT){ctx.fillStyle="rgba(0,0,0,.2)";ctx.fillRect(px+6,py+26,20,3);ctx.fillStyle="#9a3412";ctx.fillRect(px+8,py+20,16,8);ctx.fillStyle="#15803d";ctx.beginPath();ctx.arc(px+16,py+13,10,0,7);ctx.fill();ctx.fillStyle="#22c55e";ctx.beginPath();ctx.arc(px+14,py+11,7,0,7);ctx.fill()}
+  else if(t===T.BENCH){ctx.fillStyle="#475569";ctx.fillRect(px+5,py+14,3,12);ctx.fillRect(px+24,py+14,3,12);ctx.fillStyle="#92400e";ctx.fillRect(px+3,py+10,26,5);ctx.fillStyle="#b45309";ctx.fillRect(px+3,py+17,26,5)}
+  else if(t===T.LAMP){ctx.fillStyle="#1e293b";ctx.fillRect(px+14,py+12,4,17);ctx.fillRect(px+11,py+27,10,3);ctx.fillStyle=`rgba(253,224,71,${.8+Math.sin(time*5+x)*.2})`;ctx.fillRect(px+11,py+4,10,9);ctx.fillStyle="#0f172a";ctx.fillRect(px+10,py+2,12,3)}}
+function facades(time){
+  nodes.forEach(n=>{
+    const h=Math.floor(n.w/2),sx=(n.dx-h)*TS,wp=n.w*TS,ty=(n.dy-3)*TS,by=n.dy*TS;
+    ctx.fillStyle="#334155";ctx.fillRect(sx,ty,wp,4*TS);
+    ctx.fillStyle="#1e293b";ctx.fillRect(sx-2,ty,wp+4,12);
+    ctx.fillStyle="#0f172a";ctx.fillRect(sx+12,ty+14,wp-24,24);
+    ctx.strokeStyle="#fbbf24";ctx.lineWidth=2;ctx.strokeRect(sx+12,ty+14,wp-24,24);
+    ctx.fillStyle=n.estado==="ALQUILER"?"#fde047":mix(n.col,.55);
+    ctx.font='8px "Press Start 2P",monospace';ctx.textAlign="center";ctx.textBaseline="middle";
+    const lab=n.estado==="ALQUILER"?"SE ALQUILA":n.nombre.toUpperCase();
+    ctx.fillText(lab.slice(0,Math.floor((wp-30)/9)),sx+wp/2,ty+27);
+    const c2=mix(n.col,.85),k=n.w*2,sw=wp/k;
+    for(let i=0;i<k;i++){ctx.fillStyle=i%2?c2:n.col;ctx.fillRect(sx+i*sw,ty+42,sw,18);ctx.beginPath();ctx.arc(sx+i*sw+sw/2,ty+60,sw/2,0,Math.PI);ctx.fill()}
+    for(let x=n.dx-h;x<=n.dx+h;x++){
+      const cx=x*TS;
+      if(x===n.dx){ctx.fillStyle="#f59e0b";ctx.fillRect(cx+2,by-12,TS-4,TS+12);ctx.fillStyle="#0f172a";ctx.fillRect(cx+5,by-8,TS-10,TS+8);ctx.fillStyle="rgba(251,191,36,.25)";ctx.fillRect(cx+7,by-6,TS-14,TS+4)}
+      else{ctx.fillStyle="#0f172a";ctx.fillRect(cx+3,by-8,TS-6,TS+4);ctx.fillStyle=n.estado==="ACTIVO"?"#38bdf8":"#475569";ctx.fillRect(cx+5,by-6,TS-10,TS);ctx.fillStyle="rgba(255,255,255,.4)";ctx.beginPath();ctx.moveTo(cx+7,by+20);ctx.lineTo(cx+16,by-4);ctx.lineTo(cx+21,by-4);ctx.lineTo(cx+12,by+20);ctx.fill()}}
+    if(n.estado==="REMODELACION"){ctx.fillStyle="#facc15";ctx.fillRect(sx+4,by+6,wp-8,9);ctx.fillStyle="#090c12";for(let x=sx+6;x<sx+wp-12;x+=16)ctx.fillRect(x,by+6,7,9)}
+    if(activeT&&activeT.type==="store"&&activeT.data===n){
+      const b=Math.sin(time*7)*4,bx=n.dx*TS+TS/2,bY=by-26+b;
+      ctx.fillStyle="#0f172a";ctx.fillRect(bx-38,bY-11,76,18);ctx.strokeStyle="#fbbf24";ctx.strokeRect(bx-38,bY-11,76,18);
+      ctx.fillStyle="#fbbf24";ctx.font='8px "Press Start 2P",monospace';ctx.fillText("▼ ENTRAR",bx,bY-1)}})}
+function sprite(x,y,dir,frame,hair,shirt,isNpc,time,ref){
+  const px=Math.round(x-12),py=Math.round(y-22),so=frame===1||frame===3?-2:0;
+  ctx.fillStyle="rgba(15,23,42,.35)";ctx.beginPath();ctx.ellipse(x,y+10,9,4,0,0,7);ctx.fill();
+  ctx.fillStyle="#1e293b";
+  if(frame===1){ctx.fillRect(px+6,py+24,4,6);ctx.fillRect(px+14,py+22,4,6)}else if(frame===3){ctx.fillRect(px+6,py+22,4,6);ctx.fillRect(px+14,py+24,4,6)}else{ctx.fillRect(px+6,py+24,4,6);ctx.fillRect(px+14,py+24,4,6)}
+  ctx.fillStyle=shirt;ctx.fillRect(px+5,py+14+so,14,11);
+  ctx.fillStyle="#fbbf24";ctx.fillRect(px+5,py+21+so,14,2);
+  ctx.fillStyle="#fed7aa";ctx.fillRect(px+3,py+15+so,2,7);ctx.fillRect(px+19,py+15+so,2,7);ctx.fillRect(px+6,py+4+so,12,10);
+  ctx.fillStyle=hair;ctx.fillRect(px+5,py+1+so,14,5);
+  if(dir==="up")ctx.fillRect(px+5,py+4+so,14,9);else{ctx.fillRect(px+5,py+4+so,2,5);ctx.fillRect(px+17,py+4+so,2,5)}
+  ctx.fillStyle="#0f172a";
+  if(dir==="down"){ctx.fillRect(px+8,py+9+so,2,3);ctx.fillRect(px+14,py+9+so,2,3)}
+  else if(dir==="left")ctx.fillRect(px+7,py+9+so,2,3);else if(dir==="right")ctx.fillRect(px+15,py+9+so,2,3);
+  if(isNpc&&activeT&&activeT.type==="npc"&&activeT.data===ref){
+    const b=Math.sin(time*8)*3;ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(x,py-8+b,7,0,7);ctx.fill();
+    ctx.fillStyle="#0f172a";ctx.font='9px "Press Start 2P",monospace';ctx.textAlign="center";ctx.fillText("!",x,py-8+b)}}
+function render(time){
+  const vw=cv.width/ZOOM,vh=cv.height/ZOOM;
+  const tx=Math.max(0,Math.min(COLS*TS-vw,player.x-vw/2)),ty=Math.max(0,Math.min(ROWS*TS-vh,player.y-vh/2));
+  if(cam.snap){cam.x=tx;cam.y=ty;cam.snap=false}else{cam.x+=(tx-cam.x)*.18;cam.y+=(ty-cam.y)*.18}
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#090b10";ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.imageSmoothingEnabled=false;ctx.scale(ZOOM,ZOOM);ctx.translate(-Math.floor(cam.x),-Math.floor(cam.y));
+  const c0=Math.max(0,Math.floor(cam.x/TS)-1),c1=Math.min(COLS-1,Math.ceil((cam.x+vw)/TS)+1),r0=Math.max(0,Math.floor(cam.y/TS)-1),r1=Math.min(ROWS-1,Math.ceil((cam.y+vh)/TS)+1);
+  for(let y=r0;y<=r1;y++)for(let x=c0;x<=c1;x++)tile(x,y,grid[y][x],time);
+  facades(time);
+  [{y:player.y,d:()=>sprite(player.x,player.y,player.dir,player.frame,"#d97706","#10b981",false,time)},
+   ...npcs.map(p=>({y:p.y,d:()=>sprite(p.x,p.y,p.dir,p.wait>0?0:Math.floor(time*6)%4,p.hair,p.shirt,true,time,p)}))
+  ].sort((a,b)=>a.y-b.y).forEach(e=>e.d())}
+
+// ============ LOOP ============
+function update(dt){
+  if(dlgS.open||anyModal())return;
+  let dx=0,dy=0;
+  if(keys.ArrowUp||keys.KeyW||touch.up)dy--;if(keys.ArrowDown||keys.KeyS||touch.down)dy++;
+  if(keys.ArrowLeft||keys.KeyA||touch.left)dx--;if(keys.ArrowRight||keys.KeyD||touch.right)dx++;
+  if(dx||dy){
+    const l=Math.hypot(dx,dy);dx/=l;dy/=l;
+    player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down");
+    const nx=player.x+dx*145*dt,ny=player.y+dy*145*dt;
+    if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;
+    player.at+=dt;if(player.at>=.14){player.at=0;player.frame=(player.frame+1)%4}}
+  else player.frame=0;
+  npcs.forEach(p=>{
+    if(p.wait>0){p.wait-=dt;return}
+    const k=p.ax;const s=(k==="x"?p.dir==="right":p.dir==="down")?1:-1;
+    p[k]+=s*p.sp*dt;
+    if(p[k]>=p.max){p.dir=k==="x"?"left":"up";p.wait=1.8}else if(p[k]<=p.min){p.dir=k==="x"?"right":"down";p.wait=1.8}});
+  proximity()}
+let last=0;
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;update(dt);render(ts/1000);requestAnimationFrame(loop)}
+function resize(){const m=cv.parentElement;cv.width=m.clientWidth;cv.height=m.clientHeight;ZOOM=innerWidth<640?1.6:2.1}
+
+// ============ EVENTOS ============
+addEventListener("resize",resize);
+addEventListener("keydown",e=>{
+  keys[e.code]=true;
+  if(dlgS.open){
+    if(dlgS.choices&&dlgS.n>=dlgS.full.length&&["ArrowLeft","ArrowRight","KeyA","KeyD","ArrowUp","ArrowDown"].includes(e.code)){dlgS.sel=dlgS.sel?0:1;footer();blip()}
+    else if(["Space","Enter","KeyZ"].includes(e.code)){e.preventDefault();interact()}
+    else if(e.code==="Escape"||e.code==="KeyX")closeDlg();
+    return}
+  if(["Space","Enter","KeyZ"].includes(e.code)){e.preventDefault();if(!anyModal())interact()}
+  else if(e.code==="KeyM"){$("mDir").classList.contains("hide")?openDir():closeDir()}
+  else if(e.code==="Escape")back()});
+addEventListener("keyup",e=>keys[e.code]=false);
+document.querySelectorAll(".dp button").forEach(b=>{
+  const d=b.dataset.d,on=e=>{e.preventDefault();touch[d]=true;b.classList.add("on")},off=e=>{e.preventDefault();touch[d]=false;b.classList.remove("on")};
+  b.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,off))});
+$("bA").onclick=interact;$("bB").onclick=back;$("float").onclick=interact;
+$("bAudio").onclick=toggleAudio;$("bMap").onclick=openDir;$("bSync").onclick=()=>load(true);
+$("sX").onclick=closeStore;$("dX").onclick=closeDir;
+$("dFountain").onclick=()=>{closeDir();teleport(24,22)};
+cv.addEventListener("click",e=>{
+  if(dlgS.open||anyModal())return;
+  const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/ZOOM+cam.x,wy=(e.clientY-r.top)/ZOOM+cam.y;
+  for(const n of nodes){
+    const sx=n.dx*TS+TS/2,sy=n.dy*TS;
+    if(Math.hypot(wx-sx,wy-sy)<80){
+      if(Math.hypot(player.x-sx,player.y-(sy+TS))<65){activeT={type:"store",data:n};interact()}
+      else{teleport(n.dx,n.dy+1);setTimeout(()=>{activeT={type:"store",data:n};interact()},350)}
+      return}}});
+
+resize();apply(FB.config,FB.locales,"Cargando");load(false);requestAnimationFrame(loop);
+</script>
 </body>
 </html>
