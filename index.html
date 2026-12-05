@@ -124,7 +124,7 @@ locales:[
 {id:"l4",estado:"ACTIVO",nombre:"Moda Estilo Urbano",categoria:"Ropa",descripcion:"Colección de temporada y calzado urbano con envíos a todo el país.",url:"https://ejemplo.com/moda",whatsapp:"573007778899",avatar_color:"#db2777",promo:"Envío gratis desde $120.000"},
 {id:"l5",estado:"ALQUILER",nombre:"Local Disponible #05",categoria:"Disponible",descripcion:"Conecta tu web o WhatsApp Business con los visitantes del mall.",avatar_color:"#1494AD",promo:"Incluye avatar y vitrina de promos"},
 {id:"l6",estado:"ACTIVO",nombre:"Burger 16-Bit",categoria:"Comidas",descripcion:"Hamburguesas artesanales, papas crujientes y malteadas.",url:"https://ejemplo.com/burger",whatsapp:"573008889900",avatar_color:"#dc2626",promo:"Combo doble + bebida 15% OFF"},
-{id:"l7",estado:"ACTIVO",nombre:"Café Altura",categoria:"Comidas",descripcion:"Café de origen, postres caseros y desayunos.",url:"https://ejemplo.com/cafe",whatsapp:"573002223344",avatar_color:"#b45309",promo:"2x1 en capuchino por la tarde"},
+{id:"l7",estado:"ACTIVO",nombre:"Campiñita",categoria:"Frutería y heladería",tipo:"fruteria",descripcion:"Frutería y heladería en Quiroga. Arma tu pedido y envíalo por WhatsApp.",url:"https://qubitidsoluciones-star.github.io/Fruter-a/",whatsapp:"573204506874",avatar_color:"#e11d48",promo:"Arma tu pedido y envíalo por WhatsApp"},
 {id:"l8",estado:"ALQUILER",nombre:"Local Plazoleta #08",categoria:"Disponible",descripcion:"Local en zona gastronómica de alto flujo.",avatar_color:"#d4af37",promo:"Listo para publicar tu menú digital"}],
 productos:[{local_id:"l1",nombre:"Consola Retro 16-Bit",precio:"$89.900",emoji:"🎮",descripcion:"Handheld con 500 juegos"},{local_id:"l1",nombre:"Teclado Mecánico",precio:"$145.000",emoji:"⌨️",descripcion:"RGB compacto"},{local_id:"l1",nombre:"Audífonos Pro",precio:"$110.000",emoji:"🎧",descripcion:"Sonido envolvente"},{local_id:"l6",nombre:"Mega Pixel Burger",precio:"$26.900",emoji:"🍔",descripcion:"Doble carne + papas"},{local_id:"l6",nombre:"Malteada Oreo",precio:"$13.000",emoji:"🥤",descripcion:"Vainilla y galleta"}]};
 
@@ -330,9 +330,11 @@ function openStore(n){
     const e=el("div",null,String(p.emoji||n.tp.e));e.style.fontSize="34px";
     const pr=el("span",null,String(p.precio||""));pr.style.cssText="color:#fde047;font-size:22px;display:block";
     c.append(e,el("b",null,String(p.nombre||"")),pr,el("span",null,String(p.descripcion||"")));
-    if(num){
-      const b=el("a","b w","Pedir");b.style.marginTop="6px";b.target="_blank";b.rel="noopener noreferrer";
-      b.href=`https://wa.me/${num}?text=${encodeURIComponent(`Hola, quiero "${p.nombre}" ${p.precio||""} que vi en ${cfg.nombre_mall||"Pixel Plaza"}`)}`;
+    // Si el local tiene página propia, el pedido se hace allí; si no, por WhatsApp
+    const web=n.url&&String(n.url).trim()?(/^https?:/i.test(String(n.url).trim())?String(n.url).trim():"https://"+String(n.url).trim()):"";
+    if(web||num){
+      const b=el("a","b w",web?"Pedir en su página":"Pedir");b.style.marginTop="6px";b.target="_blank";b.rel="noopener noreferrer";
+      b.href=web||`https://wa.me/${num}?text=${encodeURIComponent(`Hola, quiero "${p.nombre}" ${p.precio||""} que vi en ${cfg.nombre_mall||"Pixel Plaza"}`)}`;
       b.onclick=()=>track(n.id,"CLIC_PRODUCTO",p.nombre);c.appendChild(b)}
     pg.appendChild(c)});
   const a=$("sAct");a.innerHTML="";
